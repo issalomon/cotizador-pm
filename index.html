@@ -786,7 +786,7 @@ async function makePDF(){
  sec('01','TONELAJE Y CONDICIONES DEL LOTE');
  tab([[56,'Concepto'],[483,'Valor']],[['TMH',n2(d.tmh)],['Humedad',n2(d.hum)+'%'],['TMS brutas',n2(d.tmsb)],['Merma',n2(d.mer)+'%'],['TMS netas',n2(d.tms)]]);
  sec('02','CONTENIDOS Y VALOR PAGABLE');
- tab([[56,'Elemento'],[201,'Unidad'],[321,'Ley'],[483,'Pagable por TMS (MXN)']],[...d.mets.map(m=>[m.n,m.u,n2(m.g),fmt(m.p,2)]),['VALOR POR TMS','','',fmt(d.vt,2)]],true);
+ tab([[56,'Elemento'],[201,'Unidad'],[321,'Ley'],[483,'Pagable por TMS (MXN)']],[...d.mets.map(m=>[m.n,m.u,n2(m.g),fmt(m.p,2)]),['Valor por TMS','','',fmt(d.vt,2)]]);
  sec('03','DEDUCIBLES Y LIQUIDACIÓN');
  tab([[56,'Concepto'],[233,'Detalle'],[483,'Importe (MXN)']],[['Flete',P.fd||(num(P.fi)?'$'+fmt(num(P.fi),2)+' por tonelada':''),fmt(d.fl,2)],['Molienda','$'+n2(num(P.mo))+' por tonelada',fmt(d.mo,2)],['Total deducibles','',fmt(d.ded,2)],['Valor del lote',n2(d.tms)+' TMS',fmt(d.lote,2)],['IVA',d.iva==null?'N/A':n2(num(P.iv))+'%',d.iva==null?'N/A':fmt(d.iva,2)]]);
  Rc(L,y,Rr-L,48,NAVY);T('PAGO TOTAL MXN',60,y+28,8.5,BLUE,1);T('$'+fmt(d.pago,2),406,y+31,19,'#ffffff');y+=66;
