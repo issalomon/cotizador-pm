@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#23302e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cotizador">
+<title>Cotizador de concentrados</title>
+<meta name="claude:search" content="Calculadora para cotizar la compra y venta de mineral en breña por porcentaje del valor internacional y lotes de concentrados mineros de cobre, zinc y plomo y de mineral en breña, con control de mermas, comparación de ensayes con arbitraje, humedad según ISO 10251, balance de masa y cálculo de leyes de corte para minas de cobre, oro y polimetálicas. Se capturan leyes, metales pagables, precios de referencia, cargos de tratamiento y refinación, penalidades, humedad y flete, y muestra el valor neto por tonelada seca y por lote. Funciona como una hoja de liquidación provisional o NSR calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121615);--ink:light-dark(#191714,#ece8e2);--mute:light-dark(#625d56,#a49d94);--line:light-dark(#e2ddd6,#2b3230);--ore:light-dark(#23302e,#1b2422);--oreink:#eef1ee;--cu:light-dark(#b4501f,#e0763f);--field:light-dark(#f6f4f1,#1a201f);--neg:light-dark(#8f2d24,#f08a7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+header{background:var(--ore);color:var(--oreink)}
+h1{font:800 clamp(30px,4.5vw,46px)/1.05 Archivo,sans-serif;margin:0 0 6px}
+header p{margin:0;color:#b9c4c0;max-width:62ch}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+header button{background:transparent;color:var(--oreink);border-color:#4c5d59}
+header button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font:700 21px/1.2 "Archivo Narrow",Archivo,sans-serif;margin:28px 0 10px}
+h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mute)}
+input,select{width:100%;font:16px Archivo,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);margin-top:3px}
+.card{border-top:2px solid var(--ink);padding-top:12px;margin-bottom:18px}
+.card h3{margin:0 0 8px;font:700 18px "Archivo Narrow",sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3 button{min-height:36px;font-size:13px;padding:0 10px}
+.add{margin-top:4px}
+.res{position:sticky;top:16px;background:var(--field);border-radius:10px;padding:clamp(16px,2.5vw,28px)}
+@media(max-width:900px){.res{position:static}}
+.big{font:700 clamp(38px,6vw,58px)/1 "Archivo Narrow",sans-serif;color:var(--cu)}
+.sub{color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.kpis b{display:block;font:700 24px "Archivo Narrow",sans-serif}
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--cu)}
+.bar.n i{background:var(--neg)}
+.bar.t{border-top:1px solid var(--ink);margin-top:6px;padding-top:8px;font-weight:700}
+.bar.t i{background:var(--ink)}
+.bar span:last-child{font-variant-numeric:tabular-nums;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.scroll{overflow-x:auto}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+nav a{color:var(--oreink);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:6px;border:1px solid #4c5d59;min-height:44px}
+nav a[aria-current=page]{background:var(--oreink);color:#23302e;border-color:var(--oreink)}
+.view[hidden]{display:none}
+.live{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;color:#c9d3cf;font-size:14px}.live a{color:#fff}.live[hidden]{display:none}
+.help{color:var(--mute);font-size:14px;margin:-4px 0 12px;max-width:70ch}
+.ok{color:light-dark(#2d6a3e,#7fd39a);font-weight:700}.bad{color:var(--neg);font-weight:700}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
+dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;font-size:15px}dt{font-weight:700}dd{margin:0}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Cotizador de concentrados</h1>
+<p>Valor neto de concentrados y mineral en breña, control de mermas y comparación de ensayes.</p>
+<nav id="nav"><a href="#brena">Breña</a><a href="#liquidacion">Liquidación</a><a href="#concentrado">Concentrado</a><a href="#mermas">Mermas</a><a href="#ensayes">Ensayes</a><a href="#laboratorio">Humedad y laboratorio</a><a href="#corte">Ley de corte</a></nav>
+<div class="live" id="live" hidden><button id="liveBtn" style="background:var(--cu);border-color:var(--cu);color:#fff">Actualizar precios en línea</button><span id="liveMsg">Busca en internet los precios de oro, plata, cobre, zinc, plomo y el tipo de cambio, y los pone en todas las pestañas.</span><span id="liveSrc"></span></div>
+</div></header>
+
+<main class="band">
+<div class="view" id="v-liquidacion" hidden><div class="wrap">
+<div class="presets" id="lqMode" style="margin:0 0 10px"><button data-lq="1">Mineral, concentrado y fundición</button><button data-lq="2">Mineral directo a fundición</button><button data-lq="3">Concentrado a fundición</button></div>
+<div class="presets" id="lqUn" style="margin:0 0 20px"><button data-lu="1">Toneladas cortas (tc)</button><button data-lu="2">Toneladas métricas (TMS)</button></div></div>
+<div class="wrap grid"><section>
+<p class="help">Igual que tu Excel "Comercialización Conc-Min". Elige la ruta del material: si llevas mineral a concentrar, el peso del concentrado se calcula con la ley y la recuperación de cobre.</p>
+<div id="lqIn"></div>
+<p class="help">En toneladas métricas todo va en g/t, kilos y pesos. Si eliges toneladas cortas, la hoja usa onzas por tonelada corta y libras como tu Excel (oz/tc × 34.2857 = g/t). Una TM es 1.102311 tc.</p>
+</section>
+<aside class="res" aria-live="polite">
+<div class="sub">Neto del lote</div><div class="big" id="lq-net">–</div>
+<div class="kpis">
+<div><span class="sub" id="lq-pl">Peso liquidado</span><b id="lq-peso">–</b></div>
+<div><span class="sub" id="lq-ul">Neto por tonelada $</span><b id="lq-pt">–</b></div>
+<div><span class="sub">Equivalente en US$</span><b id="lq-mxn">–</b></div>
+<div><span class="sub">Contenido metálico del lote</span><b id="lq-cont" style="font-size:16px">–</b></div>
+</div>
+<div class="sub">Pagos y cargos del lote, $</div><div class="bars" id="lq-bars"></div>
+<h2>Pagables</h2>
+<div class="scroll"><table><thead><tr><th>Metal</th><th>Pagable</th><th>Pago $</th></tr></thead><tbody id="lq-pay"></tbody></table></div>
+<p class="note">Valores de ejemplo en pesos, no de tu Excel (venía vacío). El tipo de cambio es el de la pestaña Concentrado.</p>
+</aside></div></div>
+
+<div class="view" id="v-concentrado" hidden><div class="wrap">
+<div class="presets" id="presets" style="margin:0 0 20px"></div></div>
+<div class="wrap grid">
+<section>
+<h2>Lote</h2>
+<p class="help">El concentrado se paga por tonelada seca (dmt): primero se descuenta el agua (humedad) y la merma de manejo.</p>
+<div class="row">
+<div><label for="wmt">Toneladas húmedas (wmt)</label><input id="wmt" type="number" step="any"></div>
+<div><label for="h2o">Humedad %</label><input id="h2o" type="number" step="any"></div>
+<div><label for="loss">Merma / franquicia %</label><input id="loss" type="number" step="any"></div>
+<div><label for="fx">Tipo de cambio (pesos por dólar)</label><input id="fx" type="number" step="any"></div>
+<div><label for="adv">Anticipo % del valor</label><input id="adv" type="number" step="any"></div>
+<div><label for="prov">Pago provisional %</label><input id="prov" type="number" step="any"></div>
+</div>
+
+<h2>Metales pagables</h2>
+<p class="help">La fundición paga solo una parte del metal. "Pagable % con deducción mínima" paga el % indicado pero descuenta al menos las unidades dadas (típico en Cu, Pb, Zn). "Descontar y luego pagar %" resta primero la deducción y paga el % del resto (típico en Au y Ag).</p>
+<div id="metals"></div>
+<button class="add" id="addM">Agregar metal</button>
+
+<h2>Cargos</h2>
+<p class="help">TC: cargo por tratar cada tonelada seca. El RC (refinación) va en cada metal. El flete se captura por tonelada húmeda y se convierte a seca.</p>
+<div class="row">
+<div><label for="tc">TC base $/TMS</label><input id="tc" type="number" step="any"></div>
+<div><label for="freight">Flete y logística $/TMH</label><input id="freight" type="number" step="any"></div>
+<div><label for="other">Otros cargos $/TMS</label><input id="other" type="number" step="any"></div>
+</div>
+
+<h2>Penalidades</h2>
+<p class="help">Se cobran si una impureza rebasa el límite libre, proporcional a la fracción (pro rata). Ejemplo del contrato de oro del curso: US$ 6.00 (unos $109) por TMS por cada 1% de As arriba de 15%. Si el elemento se llama H2O, se usa la humedad del lote.</p>
+<div id="pens"></div>
+<button class="add" id="addP">Agregar penalidad</button>
+</section>
+
+<aside class="res" aria-live="polite">
+<div class="sub">Valor neto (NSR) por tonelada seca</div>
+<div class="big" id="nsr">–</div>
+<div class="kpis">
+<div><span class="sub">Toneladas secas</span><b id="dmt">–</b></div>
+<div><span class="sub">Valor del lote $</span><b id="lotU">–</b></div>
+<div><span class="sub">Equivalente en US$</span><b id="lotM">–</b></div>
+<div><span class="sub">Pagable del valor bruto</span><b id="pct">–</b></div>
+</div>
+<div class="sub">Calendario de pagos del lote, $</div><div class="bars" id="pays" style="margin-bottom:16px"></div>
+<div class="sub">De valor bruto a neto, $/TMS</div>
+<div class="bars" id="bars"></div>
+<h2>Detalle por metal</h2>
+<div class="scroll"><table><thead><tr><th>Metal</th><th>Pagable</th><th>Valor</th><th>RC</th></tr></thead><tbody id="det"></tbody></table></div>
+<div class="actions"><button id="copy">Copiar resumen</button><button id="reset">Restablecer ejemplo</button></div>
+<p class="note">El concentrado de oro usa los términos del contrato modelo del diplomado. Todo en pesos mexicanos y kilos. Precios de referencia al 11 de diciembre de 2026 (metalcharts.org): oro 3,732 US$/oz, plata 43.84 US$/oz y cobre 5.49 US$/lb, convertidos a $/kg y $/t con tipo de cambio de 19.92 (11 de diciembre). Zn y Pb son de ejemplo. Usa el promedio del periodo de cotización (QP) de tu contrato.</p>
+</aside>
+</div></div>
+
+<div class="view" id="v-brena" hidden><div class="wrap grid">
+<section>
+<h2>Compra y venta de mineral en breña</h2>
+<p class="help">Compras al minero un % del valor internacional del oro y la plata que trae el mineral, y lo vendes a la planta a un % mayor. Valor internacional = ley × precio del metal, por tonelada seca. Tu margen es la diferencia, menos tus costos.</p>
+<div class="row">
+<div><label for="b-wmt">Toneladas húmedas del lote</label><input id="b-wmt" type="number" step="any"></div>
+<div><label for="b-h2o">Humedad %</label><input id="b-h2o" type="number" step="any"></div>
+<div><label for="b-pc">Compra: % del valor internacional</label><input id="b-pc" type="number" step="any"></div>
+<div><label for="b-pv">Venta: % del valor internacional</label><input id="b-pv" type="number" step="any"></div>
+</div>
+<details style="margin-top:12px"><summary>¿El % cambia según la ley? Escalas opcionales</summary>
+<p class="help">Escribe la ley mínima de oro (g/t) y el % que aplica, separados por comas. Ejemplo: 2:45, 4:50, 6:55. Si lo dejas vacío se usa el % fijo de arriba.</p>
+<div class="row"><div><label for="b-pcs">Escala de compra (ley Au : %)</label><input id="b-pcs" type="text"></div><div><label for="b-pvs">Escala de venta (ley Au : %)</label><input id="b-pvs" type="text"></div></div>
+</details>
+<h2>Leyes y precios</h2>
+<p class="help">Usa las leyes del ensaye del lote. Los precios se actualizan con el botón de precios en línea.</p>
+<div id="bmet"></div>
+<button class="add" id="addB">Agregar metal</button>
+<h2>Tus costos</h2>
+<div class="row">
+<div><label for="b-fr">Flete a la planta $/t húmeda</label><input id="b-fr" type="number" step="any"></div>
+<div><label for="b-an">Ensayes y muestreo $/lote</label><input id="b-an" type="number" step="any"></div>
+<div><label for="b-ot">Otros (maniobras, comisiones) $/lote</label><input id="b-ot" type="number" step="any"></div>
+</div>
+<h2>Proforma para el minero</h2>
+<p class="help">Carga la foto o el PDF del ensaye y la app lee las leyes de oro y plata. Revisa que estén bien, llena los datos y genera el PDF con lo que le vas a pagar (al % de compra de arriba).</p>
+<div class="card"><h3>Ensaye</h3>
+<label for="pf-file">Foto o PDF del ensaye</label><input id="pf-file" type="file" accept="image/*,application/pdf">
+<p id="pf-read" class="sub"></p><img id="pf-prev" alt="Vista del ensaye" style="max-width:100%;max-height:260px;border:1px solid var(--line);border-radius:6px;display:none;margin-top:8px"></div>
+<div class="row">
+<div><label for="pf-at">Atención a</label><input id="pf-at" type="text"></div>
+<div><label for="pf-fe">Fecha</label><input id="pf-fe" type="text"></div>
+<div><label for="pf-pr">Producto</label><input id="pf-pr" type="text"></div>
+<div><label for="pf-or">Origen</label><input id="pf-or" type="text"></div>
+<div><label for="pf-en">Entrega</label><input id="pf-en" type="text"></div>
+<div><label for="pf-fo">Ensaye (laboratorio y folio)</label><input id="pf-fo" type="text"></div>
+<div><label for="pf-me">Merma %</label><input id="pf-me" type="number" step="any"></div>
+<div><label for="pf-fd">Flete: detalle</label><input id="pf-fd" type="text"></div>
+<div><label for="pf-fi">Flete descontado al minero $/t</label><input id="pf-fi" type="number" step="any"></div>
+<div><label for="pf-mo">Molienda descontada $/t</label><input id="pf-mo" type="number" step="any"></div>
+<div><label for="pf-iv">IVA % (vacío = N/A)</label><input id="pf-iv" type="text"></div>
+<div><label for="pf-cp">Condiciones de pago (opcional)</label><input id="pf-cp" type="text"></div>
+</div>
+</section>
+<aside class="res" aria-live="polite">
+<div class="sub">Tu ganancia en el lote</div>
+<div class="big" id="b-nsr">–</div>
+<div class="kpis">
+<div><span class="sub">Pagas al minero</span><b id="b-buy">–</b></div>
+<div><span class="sub">Te paga la planta</span><b id="b-sell">–</b></div>
+<div><span class="sub">Ganancia por t seca</span><b id="b-pt">–</b></div>
+<div><span class="sub">Margen sobre la compra</span><b id="b-mg">–</b></div>
+<div><span class="sub">Toneladas secas</span><b id="b-dmt">–</b></div>
+<div><span class="sub">Ganancia en US$</span><b id="b-lotM">–</b></div>
+</div>
+<div class="sub">Por tonelada seca, $</div>
+<div class="bars" id="b-bars"></div>
+<p id="b-be"></p>
+<div class="sub" style="margin-top:14px">Pago al minero según proforma</div><div class="big" id="pf-tot" style="font-size:34px">–</div>
+<div class="actions"><button id="pfBtn" style="background:var(--cu);border-color:var(--cu);color:#fff">Generar PDF de proforma</button></div>
+<p class="note" id="pf-msg"></p>
+<p class="note">Lote de ejemplo. El tipo de cambio es el de la pestaña Concentrado.</p>
+</aside>
+</div></div>
+
+<div class="view" id="v-mermas" hidden><div class="wrap grid">
+<section>
+<h2>Control de mermas</h2>
+<p class="help">Compara lo que se cargó en origen contra lo que se recibió en destino. La diferencia en toneladas secas es la merma, y se valoriza con el valor neto por tonelada.</p>
+<div class="row">
+<div><label for="mo-w">Peso cargado (t húmedas)</label><input id="mo-w" type="number" step="any"></div>
+<div><label for="mo-h">Humedad en origen %</label><input id="mo-h" type="number" step="any"></div>
+<div><label for="md-w">Peso recibido (t húmedas)</label><input id="md-w" type="number" step="any"></div>
+<div><label for="md-h">Humedad en destino %</label><input id="md-h" type="number" step="any"></div>
+<div><label for="m-tol">Tolerancia aceptada %</label><input id="m-tol" type="number" step="any"></div>
+<div><label for="m-val">Valor neto $/t seca</label><input id="m-val" type="number" step="any"></div>
+</div>
+<button class="add" id="mUse">Usar el valor neto del concentrado</button>
+<h2>Exposición por metal</h2>
+<p class="help">Como en la clase 0: cuánto metal y dinero representa la diferencia de toneladas secas, antes de pagables y cargos.</p>
+<div class="row"><div><label for="m-ley">Ley del metal principal %</label><input id="m-ley" type="number" step="any"></div><div><label for="m-pr">Precio $/t de metal</label><input id="m-pr" type="number" step="any"></div></div>
+<h2>Balance de masa</h2>
+<p class="help">Inventario inicial + entradas − salidas − inventario final. Lo que sobra es diferencia por investigar, no "merma normal" automática.</p>
+<div class="row"><div><label for="bm-i">Inventario inicial t</label><input id="bm-i" type="number" step="any"></div><div><label for="bm-e">Entradas t</label><input id="bm-e" type="number" step="any"></div><div><label for="bm-s">Salidas t</label><input id="bm-s" type="number" step="any"></div><div><label for="bm-f">Inventario final t</label><input id="bm-f" type="number" step="any"></div></div>
+<p id="bm-out"></p>
+<h2>10 controles que protegen el margen</h2>
+<p class="help">Lista de la clase 0 para revisar en cada lote. Se guarda en este navegador.</p>
+<div id="ctl"></div>
+</section>
+<aside class="res" aria-live="polite">
+<div class="sub">Merma en toneladas secas</div>
+<div class="big" id="m-big">–</div>
+<div class="kpis">
+<div><span class="sub">Secas en origen</span><b id="m-o">–</b></div>
+<div><span class="sub">Secas en destino</span><b id="m-d">–</b></div>
+<div><span class="sub">Merma %</span><b id="m-pct">–</b></div>
+<div><span class="sub">Impacto $</span><b id="m-usd">–</b></div>
+</div>
+<p id="m-msg"></p>
+<div class="sub">De dónde viene la diferencia, t secas</div><div class="bars" id="m-bars"></div>
+<div class="kpis"><div><span class="sub">Metal afectado</span><b id="m-met">–</b></div><div><span class="sub">Exposición bruta $</span><b id="m-exp">–</b></div></div>
+</aside>
+</div></div>
+
+<div class="view" id="v-ensayes" hidden><div class="wrap">
+<h2>Comparación de ensayes</h2>
+<p class="help">Cada parte manda analizar su muestra. Si la diferencia entre tu ensaye y el del comprador está dentro del límite (splitting limit), se liquida con el promedio. Si lo rebasa, se manda a un laboratorio arbitro: si su resultado cae entre los dos, se usa el del arbitro; si cae fuera, se usa el más cercano a él.</p>
+<div class="row" style="max-width:520px;margin-bottom:12px"><div><label for="erule">Regla del contrato</label><select id="erule"><option value="split">Límite de diferencia y promedio</option><option value="ump">Laboratorio dirimente: su resultado es final</option></select></div></div>
+<div id="ens"></div>
+<div class="actions"><button id="addE">Agregar elemento</button><button id="eUse">Usar estas leyes en el concentrado</button></div>
+<p class="note" id="e-msg"></p>
+</div></div>
+
+<div class="view" id="v-laboratorio" hidden><div class="wrap grid">
+<section>
+<h2>Humedad según NTP-ISO 10251</h2>
+<p class="help">Cada determinación: X = (m2 − m3) × 100 ÷ (m2 − m1). m1 bandeja, m2 bandeja con muestra húmeda, m3 bandeja con muestra seca a 105 °C hasta masa constante. Se aceptan dos resultados si difieren menos de r1; si no, se hacen cuatro y se aplica r2.</p>
+<div class="row" style="max-width:520px"><div><label for="h-tipo">Tipo de concentrado</label><select id="h-tipo"><option value="pbzn">Pb o Zn con humedad menor a 6 %</option><option value="otro">Todos los otros casos</option></select></div></div>
+<div id="hdet"></div>
+<h2>Humedad del lote por sublotes</h2>
+<p class="help">Promedio ponderado por masa de cada sublote (ecuación 2 de la norma).</p>
+<div id="hsub"></div><button class="add" id="addH">Agregar sublote</button>
+<h2>Oro grueso: análisis de retalla</h2>
+<p class="help">Si hay oro grueso, se tamiza la muestra pulverizada. Ley = (Mr × Au retenido + Mp × Au pasante) ÷ (Mr + Mp).</p>
+<div class="row"><div><label for="rt-mr">Peso retenido Mr (g)</label><input id="rt-mr" type="number" step="any"></div><div><label for="rt-ar">Au retenido (g/t)</label><input id="rt-ar" type="number" step="any"></div><div><label for="rt-mp">Peso pasante Mp (g)</label><input id="rt-mp" type="number" step="any"></div><div><label for="rt-ap">Au pasante, promedio de 2 (g/t)</label><input id="rt-ap" type="number" step="any"></div></div>
+</section>
+<aside class="res" aria-live="polite">
+<div class="sub">Humedad de la muestra</div><div class="big" id="h-res">–</div>
+<p id="h-msg"></p>
+<div class="kpis"><div><span class="sub">Humedad del lote por sublotes</span><b id="h-lot">–</b></div><div><span class="sub">Ley de oro con retalla</span><b id="rt-res">–</b></div></div>
+<div class="actions"><button id="hUse">Usar humedad de la muestra en el concentrado</button><button id="hUse2">Usar humedad por sublotes</button></div>
+<p class="note" id="h-note"></p>
+</aside>
+</div></div>
+
+<div class="view" id="v-corte" hidden><div class="wrap">
+<h2>Ley de corte</h2>
+<p class="help">Basado en tu Excel "Leyes de Corte". La ley de corte es la ley mínima a la que el mineral paga sus costos: abajo de ella, extraerlo o comprarlo deja pérdida. Los valores iniciales son los del Excel pasados a pesos (× 19.92) y, donde aplica, a kilos; cambia precios y costos a los actuales.</p>
+<div class="presets" id="lcTabs" style="margin-bottom:16px"><button data-lc="1">Mina de cobre (superficial)</button><button data-lc="2">Mina de oro</button><button data-lc="3">Cobre con plata y molibdeno</button></div>
+
+<div id="lc1" class="grid"><section>
+<p class="help">Esta hoja del Excel está armada en libras y toneladas cortas (Tc, 2,000 lb), así que la dejé en esas unidades; el dinero ya va en pesos. Los costos van por tonelada corta de mineral, de concentrado o de cobre blíster, según cada campo.</p>
+<div id="lc1in"></div></section>
+<aside class="res" aria-live="polite">
+<div class="sub">Ley de corte</div><div class="big" id="lc1-cut">–</div>
+<div class="kpis">
+<div><span class="sub">Valor vendible $/Tc min.</span><b id="lc1-v">–</b></div>
+<div><span class="sub">Costo neto $/Tc min.</span><b id="lc1-c">–</b></div>
+<div><span class="sub">Beneficio $/Tc min.</span><b id="lc1-b">–</b></div>
+<div><span class="sub">Tc mineral por Tc conc.</span><b id="lc1-rc">–</b></div>
+</div>
+<p id="lc1-msg"></p>
+<div class="scroll"><table><thead><tr><th>Cálculo</th><th>Valor</th><th>Unidad</th></tr></thead><tbody id="lc1-det"></tbody></table></div>
+<h2>Beneficio según la ley</h2><div class="bars" id="lc1-sens"></div>
+</aside></div>
+
+<div id="lc2" class="grid" hidden><section>
+<div id="lc2in"></div>
+<p class="help">Cuatro leyes de corte, de menor a mayor exigencia: producción (solo cubre el costo de producir), total (más gastos de operación), utilidad (más la utilidad buscada) e inversión (más recuperar la inversión en el tiempo de retorno).</p></section>
+<aside class="res" aria-live="polite">
+<div class="sub">Leyes de corte, g/t de oro</div>
+<div class="kpis" id="lc2-k"></div>
+<h2>Sensibilidad al precio</h2>
+<div class="scroll"><table><thead><tr><th>Precio $/kg</th><th>Producción</th><th>Total</th><th>Utilidad</th><th>Inversión</th></tr></thead><tbody id="lc2-t"></tbody></table></div>
+<p class="note">Reemplaza las macros del Excel: la tabla se recalcula sola desde el precio base, con el paso que indiques. Precios en $ por kilo de oro.</p>
+</aside></div>
+
+<div id="lc3" class="grid" hidden><section>
+<div id="lc3in"></div>
+<p class="help">Factor maquila: parte del valor que se cobra después de cargos de fundición o planta (0.8 = te pagan 80%). La ley equivalente expresa todo el valor del mineral como si fuera solo cobre.</p></section>
+<aside class="res" aria-live="polite">
+<div class="sub">Valor del mineral de cabeza</div><div class="big" id="lc3-v">–</div>
+<div class="kpis">
+<div><span class="sub">Ley equivalente en Cu</span><b id="lc3-eq">–</b></div>
+<div><span class="sub">Ley de corte equivalente en Cu</span><b id="lc3-cut">–</b></div>
+</div>
+<p id="lc3-msg"></p>
+<div class="sub">Distribución del valor, $/TM</div><div class="bars" id="lc3-bars"></div>
+</aside></div>
+</div></div>
+
+<div class="wrap"><details><summary>Glosario</summary><dl>
+<dt>wmt / dmt</dt><dd>Toneladas métricas húmedas / secas. Secas = húmedas × (1 − humedad).</dd>
+<dt>Ley</dt><dd>Cuánto metal trae el material: en % para Cu, Pb, Zn; en g/t para Au y Ag.</dd>
+<dt>Pagable</dt><dd>Parte del metal que la fundición te paga.</dd>
+<dt>TC</dt><dd>Treatment charge, cargo de tratamiento por tonelada seca.</dd>
+<dt>RC</dt><dd>Refining charge, cargo de refinación por libra u onza pagable.</dd>
+<dt>Penalidad</dt><dd>Descuento por impurezas (As, Sb, Bi, Hg, etc.) arriba del límite.</dd>
+<dt>NSR</dt><dd>Net smelter return, valor neto que recibes por tonelada seca.</dd>
+<dt>Maquila</dt><dd>Costo que cobra la planta por procesar mineral.</dd>
+<dt>Valor internacional</dt><dd>Ley × precio internacional del metal, por tonelada seca. Sobre él se pacta el % de compra y de venta de la breña.</dd>
+<dt>QP</dt><dd>Periodo de cotización: los días cuyo precio promedio se usa para liquidar (ej. M+1, el mes siguiente al embarque).</dd>
+<dt>TML</dt><dd>Límite de humedad transportable: arriba de él el concentrado puede licuarse en el barco.</dd>
+<dt>Balance de masa</dt><dd>Inventario inicial + entradas − salidas − inventario final.</dd>
+<dt>Retalla</dt><dd>Análisis separado de la fracción gruesa y fina de una muestra con oro grueso.</dd>
+<dt>Splitting limit</dt><dd>Diferencia máxima entre ensayes para liquidar con el promedio.</dd>
+<dt>Arbitraje</dt><dd>Análisis de un tercer laboratorio cuando los ensayes no coinciden.</dd>
+<dt>Ley de corte</dt><dd>Ley mínima con la que el mineral cubre sus costos.</dd>
+<dt>Tc</dt><dd>Tonelada corta, 2,000 libras (0.907 t métricas).</dd>
+<dt>Pesos y kilos</dt><dd>La app trabaja en pesos mexicanos; los precios de Au y Ag van por kilo (1 kg = 32.15 oz troy). El tipo de cambio solo se usa para mostrar el equivalente en dólares.</dd>
+<dt>LME / LBMA</dt><dd>Bolsas de referencia para precios de metales base y de oro y plata.</dd>
+</dl></details></div>
+</main>
+
+<script>
+{
+const LB=1000,OZ=1000,FX0=19.92,OZK=1000/31.1035,LBK=2.20462;
+// todo en pesos MXN y kilos: los valores de ejemplo se guardaron en US$/oz y se convierten aquí
+const cvm=m=>{if(m.u==='g/t'){m.price=Math.round(m.price*OZK*FX0);m.rc=Math.round((m.rc||0)*OZK*FX0)}else{m.price=Math.round(m.price*FX0);m.rc=+((m.rc||0)*LBK*FX0).toFixed(2)};return m};
+const tiers=s=>String(s||'').split(',').map(x=>x.split(':').map(Number)).filter(x=>x.length===2&&isFinite(x[0])&&isFinite(x[1])).sort((a,b)=>a[0]-b[0]);
+// unit: '%' (metal base, precio $/t, RC $/kg) | 'g/t' (precioso, precio $/kg, RC $/kg)
+const P={
+au:{name:'Oro',wmt:50,h2o:10,loss:0.5,fx:19.92,tc:0,freight:0,other:0,adv:70,prov:90,
+ metals:[{el:'Au',u:'g/t',g:30,pay:0,ded:0,mode:'tier',tiers:'20:67.75, 25:68.5, 30:69.5, 35:71.5, 40:72, 45:72.5',price:3730,rc:0}],
+ pens:[{el:'As',g:4,free:15,step:1,rate:6},{el:'H2O',g:10,free:12,step:1,rate:3.5}]},
+cu:{name:'Cobre',wmt:1000,h2o:8.5,loss:0.2,fx:19.92,tc:25,freight:45,other:0,adv:70,prov:90,
+ metals:[{el:'Cu',u:'%',g:25.8,pay:96.5,ded:1,mode:'min',price:12100,rc:0.025},{el:'Au',u:'g/t',g:6.5,pay:90,ded:1,mode:'ded',price:3730,rc:5},{el:'Ag',u:'g/t',g:110,pay:90,ded:30,mode:'ded',price:43.8,rc:0.4}],
+ pens:[{el:'As',g:0.35,free:0.2,step:0.1,rate:2.5},{el:'Zn+Pb',g:3.5,free:3,step:1,rate:1.5}]},
+zn:{name:'Zinc',wmt:1000,h2o:9,loss:0.2,fx:19.92,tc:80,freight:45,other:0,adv:70,prov:90,
+ metals:[{el:'Zn',u:'%',g:52,pay:85,ded:8,mode:'min',price:2900,rc:0},{el:'Ag',u:'g/t',g:120,pay:70,ded:93.3,mode:'ded',price:43.8,rc:0}],
+ pens:[{el:'Fe',g:9,free:8,step:1,rate:1.5},{el:'SiO2',g:3.5,free:3,step:1,rate:1.5}]},
+pb:{name:'Plomo',wmt:500,h2o:7,loss:0.2,fx:19.92,tc:60,freight:50,other:0,adv:70,prov:90,
+ metals:[{el:'Pb',u:'%',g:60,pay:95,ded:3,mode:'min',price:2000,rc:0},{el:'Ag',u:'g/t',g:1500,pay:95,ded:50,mode:'ded',price:43.8,rc:1},{el:'Au',u:'g/t',g:2,pay:90,ded:1,mode:'ded',price:3730,rc:10}],
+ pens:[{el:'As',g:0.4,free:0.3,step:0.1,rate:2},{el:'Sb',g:0.6,free:0.5,step:0.1,rate:2}]}
+};
+Object.values(P).forEach(v=>{v.metals.forEach(cvm);['tc','freight','other'].forEach(k=>v[k]=Math.round(v[k]*FX0));v.pens.forEach(q=>q.rate=+(q.rate*FX0).toFixed(2))});
+const KEY='cotizador-v4';
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>isFinite(n)?n.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const LOT=['wmt','h2o','loss','fx','tc','freight','other','adv','prov'];
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.metals)S={preset:'au',...clone(P.au)};
+if(S.adv==null){S.adv=70;S.prov=90}
+
+$('presets').innerHTML=Object.entries(P).map(([k,v])=>`<button data-p="${k}">Concentrado de ${v.name.toLowerCase()}</button>`).join('');
+
+function fld(id,lab,val,type='number',opts){
+ if(opts)return `<div><label for="${id}">${lab}</label><select id="${id}">${opts.map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${t}</option>`).join('')}</select></div>`;
+ return `<div><label for="${id}">${lab}</label><input id="${id}" type="${type}" step="any" value="${esc(val)}"></div>`;
+}
+function render(){
+ LOT.forEach(k=>$(k).value=S[k]);
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.preset));
+ $('metals').innerHTML=S.metals.map((m,i)=>{const b=m.u==='%';return `<div class="card"><h3>${esc(m.el)||'Metal'}<button data-rm="m${i}">Quitar</button></h3><div class="row">
+ ${fld(`m${i}-el`,'Elemento',m.el,'text')}
+ ${fld(`m${i}-u`,'Unidad de ley',m.u,0,[['%','% (metal base)'],['g/t','g/t (precioso)']])}
+ ${fld(`m${i}-g`,`Ley ${m.u}`,m.g)}
+ ${fld(`m${i}-pay`,'Pagable %',m.pay)}
+ ${fld(`m${i}-ded`,`Deducción mínima (${b?'unidades':'g/t'})`,m.ded)}
+ ${fld(`m${i}-mode`,'Regla',m.mode,0,[['min','Pagable % con deducción mínima'],['ded','Descontar y luego pagar %'],['tier','Escala por ley (tabla del contrato)']])}
+ ${m.mode==='tier'?`<div style="grid-column:1/-1">${fld(`m${i}-tiers`,'Escala: ley mínima:pagable %, separadas por comas',m.tiers||'','text')}</div>`:''}
+ ${fld(`m${i}-price`,b?'Precio $/t':'Precio $/kg',m.price)}
+ ${fld(`m${i}-rc`,b?'RC $/kg pagable':'RC $/kg pagable',m.rc)}
+ </div></div>`}).join('');
+ $('pens').innerHTML=S.pens.map((p,i)=>`<div class="card"><h3>${esc(p.el)||'Elemento'}<button data-rm="p${i}">Quitar</button></h3><div class="row">
+ ${fld(`p${i}-el`,'Elemento',p.el,'text')}
+ ${/^h2o$/i.test(String(p.el).trim())?fld(`p${i}-g`,'Contenido % (usa la humedad del lote)',S.h2o):fld(`p${i}-g`,'Contenido %',p.g)}
+ ${fld(`p${i}-free`,'Libre hasta %',p.free)}
+ ${fld(`p${i}-step`,'Por cada %',p.step)}
+ ${fld(`p${i}-rate`,'$/TMS por tramo',p.rate)}
+ </div></div>`).join('');
+ calc();
+}
+function calc(){
+ const n=v=>+v||0;
+ const dmt=n(S.wmt)*(1-n(S.h2o)/100)*(1-n(S.loss)/100);
+ const rows=S.metals.map(m=>{
+  const g=n(m.g),p=n(m.pay)/100,d=n(m.ded);
+  let q;
+  if(m.mode==='tier'){const t=tiers(m.tiers).filter(x=>g>=x[0]).pop();q=t?g*t[1]/100:0;m._tp=t?t[1]:null}
+  else q=m.mode==='min'?Math.min(g*p,g-d):(g-d)*p;
+  q=Math.max(0,q);
+  let val,rc,qty;
+  if(m.u==='%'){val=q/100*n(m.price);rc=q/100*LB*n(m.rc);qty=fmt(q,2)+' %'}
+  else{const kg=q/OZ;val=kg*n(m.price);rc=kg*n(m.rc);qty=fmt(kg*1000,2)+' g'}
+  const gross=m.u==='%'?g/100*n(m.price):g/OZ*n(m.price);
+  return {el:m.el,val,rc,qty:qty+(m.mode==='tier'?(m._tp!=null?` (${fmt(m._tp,2)} %)`:' (abajo de la escala: acordar)'):''),gross};
+ });
+ const pen=S.pens.reduce((a,p)=>{const x=(/^h2o$/i.test(String(p.el).trim())?n(S.h2o):n(p.g))-n(p.free);return a+(x>0&&n(p.step)>0?x/n(p.step)*n(p.rate):0)},0);
+ const pay=rows.reduce((a,r)=>a+r.val,0),rc=rows.reduce((a,r)=>a+r.rc,0),gross=rows.reduce((a,r)=>a+r.gross,0);
+ const fr=n(S.h2o)<100?n(S.freight)/(1-n(S.h2o)/100):0;
+ const tc=n(S.tc),oth=n(S.other);
+ const nsr=pay-tc-rc-pen-fr-oth;
+ const lot=nsr*dmt;
+ S._nsr=nsr;$('nsr').textContent='$ '+fmt(nsr);
+ $('dmt').textContent=fmt(dmt,1);
+ $('lotU').textContent=fmt(lot,0);
+ $('lotM').textContent=n(S.fx)?fmt(lot/n(S.fx),0):'–';
+ $('pct').textContent=gross?fmt(nsr/gross*100,1)+' %':'–';
+ const adv=lot*n(S.adv)/100,prov=lot*n(S.prov)/100-adv,fin=lot-adv-prov,pm=Math.max(1,Math.abs(adv),Math.abs(prov),Math.abs(fin));
+ $('pays').innerHTML=[['Anticipo '+fmt(n(S.adv),0)+' %',adv],['Provisional, hasta '+fmt(n(S.prov),0)+' %',prov],['Saldo final',fin]].map(([l,v])=>`<div class="bar"><span>${l}</span><i style="width:${Math.abs(v)/pm*100}%"></i><span>${fmt(v,0)}</span></div>`).join('');
+ const items=[...rows.map(r=>['Pagable '+r.el,r.val,0]),['TC',-tc,1],['RC',-rc,1],['Penalidades',-pen,1],['Flete',-fr,1],['Otros cargos',-oth,1]].filter(x=>x[1]);
+ const mx=Math.max(1,...items.map(x=>Math.abs(x[1])),Math.abs(nsr));
+ $('bars').innerHTML=items.map(([l,v,neg])=>`<div class="bar${neg?' n':''}"><span>${esc(l)}</span><i style="width:${Math.abs(v)/mx*100}%"></i><span>${fmt(v)}</span></div>`).join('')+
+  `<div class="bar t"><span>Neto</span><i style="width:${Math.max(0,nsr)/mx*100}%"></i><span>${fmt(nsr)}</span></div>`;
+ $('det').innerHTML=rows.map(r=>`<tr><td>${esc(r.el)}</td><td>${r.qty}</td><td>${fmt(r.val)}</td><td>${fmt(r.rc)}</td></tr>`).join('');
+ S._sum=`Cotización concentrado ${P[S.preset]?.name||''}\nLote: ${fmt(n(S.wmt),1)} wmt, humedad ${S.h2o}%, ${fmt(dmt,1)} dmt\n`+
+  rows.map(r=>`${r.el}: pagable ${r.qty}/TMS, valor $ ${fmt(r.val)}/TMS, RC $ ${fmt(r.rc)}/TMS`).join('\n')+
+  `\nTC $ ${fmt(tc)}/TMS, penalidades $ ${fmt(pen)}/TMS, flete $ ${fmt(fr)}/TMS, otros $ ${fmt(oth)}/TMS\nNSR $ ${fmt(nsr)}/TMS\nValor del lote $ ${fmt(lot,0)} MXN`+(n(S.fx)?` (US$ ${fmt(lot/n(S.fx),0)})`:'');
+ try{const {_sum,_nsr,...s}=S;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+document.addEventListener('input',e=>{
+ const id=e.target.id;
+ if(LOT.includes(id)){S[id]=e.target.value;if(id==='h2o')document.querySelectorAll('[id$="-g"]').forEach(x=>{const k=x.id.match(/^p(\d+)-g$/);if(k&&/^h2o$/i.test(String(S.pens[+k[1]].el).trim()))x.value=S.h2o});return calc()}
+ const m=id.match(/^([mp])(\d+)-(\w+)$/);if(!m)return;
+ const arr=m[1]==='m'?S.metals:S.pens,o=arr[+m[2]];
+ o[m[3]]=e.target.value;
+ if(m[3]==='u'||m[3]==='mode')render();else calc();
+});
+document.addEventListener('change',e=>{if(/-el$/.test(e.target.id))render()});
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.dataset.p){S={preset:t.dataset.p,...clone(P[t.dataset.p]),b:S.b,m:S.m,e:S.e};render()}
+ else if(t.dataset.rm&&/^[mp]/.test(t.dataset.rm)){const k=t.dataset.rm;(k[0]==='m'?S.metals:S.pens).splice(+k.slice(1),1);render()}
+ else if(t.id==='addM'){S.metals.push({el:'',u:'g/t',g:0,pay:90,ded:0,mode:'ded',price:0,rc:0});render()}
+ else if(t.id==='addP'){S.pens.push({el:'',g:0,free:0,step:0.1,rate:0});render()}
+ else if(t.id==='reset'){S={preset:S.preset||'cu',...clone(P[S.preset]||P.cu),b:S.b,m:S.m,e:S.e};render()}
+ else if(t.id==='copy'){navigator.clipboard?.writeText(S._sum).then(()=>{t.textContent='Copiado';setTimeout(()=>t.textContent='Copiar resumen',1500)},()=>{t.textContent='No se pudo copiar'})}
+});
+render();
+// ---- vistas
+const VIEWS=['brena','liquidacion','concentrado','mermas','ensayes','laboratorio','corte'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'brena';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+v?'page':'false'))}
+addEventListener('hashchange',route);
+// ---- estado extra
+const BD={wmt:30,h2o:5,pc:50,pv:65,pcs:'',pvs:'',fr:350,an:3500,ot:2000,metals:[{el:'Au',u:'g/t',g:4,price:2389270},{el:'Ag',u:'g/t',g:120,price:28050}]};
+const MD={mow:1000,moh:8,mdw:1004,mdh:8.6,tol:0.5,val:0};
+const ED=[{el:'Au',u:'g/t',a:30.4,b:29.6,lim:0.5,um:'30.1'},{el:'As',u:'%',a:4.1,b:4.0,lim:0.2,um:''}];
+if(!S.b||S.b.pc==null)S.b=clone(BD);S.m=S.m||clone(MD);S.e=S.e||clone(ED);
+const BF={'b-wmt':'wmt','b-h2o':'h2o','b-pc':'pc','b-pv':'pv','b-pcs':'pcs','b-pvs':'pvs','b-fr':'fr','b-an':'an','b-ot':'ot'},MF={'mo-w':'mow','mo-h':'moh','md-w':'mdw','md-h':'mdh','m-tol':'tol','m-val':'val'};
+const num=v=>+v||0;
+function renderX(){
+ Object.entries(BF).forEach(([id,k])=>$(id).value=S.b[k]);
+ Object.entries(MF).forEach(([id,k])=>$(id).value=S.m[k]);$('erule').value=S.erule||'split';
+ $('bmet').innerHTML=S.b.metals.map((m,i)=>`<div class="card"><h3>${esc(m.el)||'Metal'}<button data-rm="b${i}">Quitar</button></h3><div class="row">
+ ${fld(`b${i}-el`,'Elemento',m.el,'text')}
+ ${fld(`b${i}-u`,'Unidad de ley',m.u,0,[['%','% (metal base)'],['g/t','g/t (precioso)']])}
+ ${fld(`b${i}-g`,`Ley ${m.u}`,m.g)}
+ ${fld(`b${i}-price`,m.u==='%'?'Precio $/t':'Precio $/kg',m.price)}
+ </div></div>`).join('');
+ $('ens').innerHTML=S.e.map((r,i)=>`<div class="card"><h3>${esc(r.el)||'Elemento'}<button data-rm="e${i}">Quitar</button></h3><div class="row">
+ ${fld(`e${i}-el`,'Elemento',r.el,'text')}
+ ${fld(`e${i}-u`,'Unidad',r.u,0,[['%','%'],['g/t','g/t']])}
+ ${fld(`e${i}-a`,'Tu ensaye',r.a)}
+ ${fld(`e${i}-b`,'Ensaye del comprador',r.b)}
+ ${fld(`e${i}-lim`,'Límite de diferencia',r.lim)}
+ ${fld(`e${i}-um`,'Dirimente / arbitro',r.um)}
+ </div><p id="e${i}-out"></p></div>`).join('');
+ calcX();
+}
+function settle(r){
+ if(S.erule==='ump'){if(r.um===''||r.um==null)return{v:null,t:'Falta el resultado del laboratorio dirimente.',ok:0};const u=num(r.um);return{v:u,t:`Se liquida con el resultado del dirimente: <b>${fmt(u,3)} ${esc(r.u)}</b>.`,ok:1}}
+ const a=num(r.a),b=num(r.b),d=Math.abs(a-b);
+ if(d<=num(r.lim))return{v:(a+b)/2,t:`Diferencia ${fmt(d,3)} dentro del límite: se liquida con el promedio, <b>${fmt((a+b)/2,3)} ${esc(r.u)}</b>.`,ok:1};
+ if(r.um===''||r.um==null)return{v:null,t:`Diferencia ${fmt(d,3)} rebasa el límite de ${fmt(num(r.lim),3)}: hay que mandar a arbitraje.`,ok:0};
+ const u=num(r.um),lo=Math.min(a,b),hi=Math.max(a,b);
+ const v=u>=lo&&u<=hi?u:(Math.abs(u-a)<Math.abs(u-b)?a:b);
+ return{v,t:`Diferencia ${fmt(d,3)} rebasa el límite. Con el arbitro en ${fmt(u,3)} se liquida con <b>${fmt(v,3)} ${esc(r.u)}</b>${u>=lo&&u<=hi?' (resultado del arbitro)':' (el ensaye más cercano al arbitro)'}.`,ok:1};
+}
+function calcX(){
+ // breña: compra y venta por % del valor internacional
+ const B=S.b,dmt=num(B.wmt)*(1-num(B.h2o)/100);
+ const rows=B.metals.map(m=>({el:m.el,c:m.u==='%'?num(m.g)/100*num(m.price):num(m.g)/OZ*num(m.price)}));
+ const cont=rows.reduce((a,r)=>a+r.c,0),au=B.metals.find(m=>String(m.el).trim().toLowerCase()==='au');
+ const pctB=(base,str)=>{const t=tiers(str);if(!t.length)return num(base);const g=au?num(au.g):0,x=t.filter(r=>g>=r[0]).pop();return x?x[1]:0};
+ const pc=pctB(B.pc,B.pcs),pv=pctB(B.pv,B.pvs);
+ const buy=cont*pc/100,sell=cont*pv/100,fr=num(B.h2o)<100?num(B.fr)/(1-num(B.h2o)/100):0;
+ const fixed=dmt?(num(B.an)+num(B.ot))/dmt:0,gain=sell-buy-fr-fixed,lot=gain*dmt;
+ $('b-nsr').textContent='$ '+fmt(lot,0);$('b-buy').textContent='$ '+fmt(buy*dmt,0);$('b-sell').textContent='$ '+fmt(sell*dmt,0);
+ $('b-pt').textContent='$ '+fmt(gain);$('b-mg').textContent=buy?fmt(lot/(buy*dmt)*100,1)+' %':'–';$('b-dmt').textContent=fmt(dmt,2);
+ $('b-lotM').textContent=num(S.fx)?fmt(lot/num(S.fx),0):'–';
+ const it=[...rows.map(r=>['Valor internacional '+r.el,r.c,0]),['Precio de venta ('+fmt(pv,1)+' %)',sell,2],['Compra al minero ('+fmt(pc,1)+' %)',-buy,1],['Flete',-fr,1],['Ensayes y otros',-fixed,1]].filter(x=>x[1]);
+ const mx=Math.max(1,...it.map(x=>Math.abs(x[1])));
+ $('b-bars').innerHTML=it.map(([l,v,n])=>`<div class="bar${n==1?' n':''}"><span>${esc(l)}</span><i style="width:${Math.abs(v)/mx*100}%${n==2?';background:var(--ink)':''}"></i><span>${fmt(v)}</span></div>`).join('')+`<div class="bar t"><span>Ganancia</span><i style="width:${Math.max(0,gain)/mx*100}%"></i><span>${fmt(gain)}</span></div>`;
+ const be=cont?(sell-fr-fixed)/cont*100:NaN;
+ $('b-be').innerHTML=!isFinite(be)?'':gain<0?`<span class="bad">Con estos números pierdes dinero. Para no perder, compra a menos de ${fmt(be,1)} % del valor internacional.</span>`:`Puedes comprar hasta <b>${fmt(be,1)} %</b> del valor internacional sin perder dinero.`;
+ // mermas
+ const M=S.m,o=num(M.mow)*(1-num(M.moh)/100),d=num(M.mdw)*(1-num(M.mdh)/100),loss=o-d,pct=o?loss/o*100:NaN;
+ $('m-o').textContent=fmt(o,2);$('m-d').textContent=fmt(d,2);$('m-big').textContent=fmt(loss,2)+' t';$('m-pct').textContent=fmt(pct,2)+' %';
+ $('m-usd').textContent=num(M.val)?fmt(-loss*num(M.val),0):'–';
+ $('m-msg').innerHTML=!isFinite(pct)?'':pct>num(M.tol)?`<span class="bad">La merma rebasa la tolerancia de ${fmt(num(M.tol),2)} %. Revisa básculas, muestreo de humedad y sellos del transporte.</span>`:`<span class="ok">Dentro de la tolerancia de ${fmt(num(M.tol),2)} %.</span>`+(loss<0?' El destino pesó más seco que el origen; revisa las humedades.':'');
+ // ensayes
+ let pend=0;S.e.forEach((r,i)=>{const s=settle(r);if(s.v==null)pend++;const el=$(`e${i}-out`);if(el)el.innerHTML=`<span class="${s.ok?'ok':'bad'}">${s.ok?'Listo':'Pendiente'}</span>. ${s.t}`});
+ $('e-msg').textContent=pend?`${pend} elemento(s) pendiente(s) de arbitraje no se copiarán.`:'';
+ try{const {_sum,...s}=S;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+document.addEventListener('input',e=>{
+ const id=e.target.id;
+ if(id==='erule'){S.erule=e.target.value;return calcX()}
+ if(BF[id]){S.b[BF[id]]=e.target.value;return calcX()}
+ if(MF[id]){S.m[MF[id]]=e.target.value;return calcX()}
+ if(LOT.includes(id)){if(id==='fx')calcLQ();return calcX()}
+ const m=id.match(/^([be])(\d+)-(\w+)$/);if(!m)return;
+ const o=(m[1]==='b'?S.b.metals:S.e)[+m[2]];o[m[3]]=e.target.value;
+ if(m[3]==='u')renderX();else calcX();
+});
+document.addEventListener('change',e=>{if(/^[be]\d+-el$/.test(e.target.id))renderX()});
+document.addEventListener('click',e=>{
+ const t=e.target,k=t.dataset.rm;
+ if(k&&(k[0]==='b'||k[0]==='e')){(k[0]==='b'?S.b.metals:S.e).splice(+k.slice(1),1);renderX()}
+ else if(t.id==='addB'){S.b.metals.push({el:'',u:'g/t',g:0,price:0});renderX()}
+ else if(t.id==='addE'){S.e.push({el:'',u:'%',a:0,b:0,lim:0,um:''});renderX()}
+ else if(t.id==='mUse'){S.m.val=+(S._nsr||0).toFixed(2);renderX()}
+ else if(t.id==='eUse'){let n=0;S.e.forEach(r=>{const s=settle(r),mm=S.metals.find(x=>x.el.trim().toLowerCase()===r.el.trim().toLowerCase());if(s.v!=null&&mm){mm.g=+s.v.toFixed(4);n++}});render();$('e-msg').textContent=`Se copiaron ${n} ley(es) a la pestaña Concentrado.`}
+});
+renderX();
+// ---- ley de corte (Excel "Leyes de Corte")
+const L1=[['L','Ley de cabeza','% Cu',0.8],['RM','Recuperación metalúrgica','%',85],['LC','Ley del concentrado','% Cu',29],['P','Cotización','$/lb',16.38],['PF','Pérdidas en fundición','lb/Tc conc.',20],['PR','Pérdidas en refinación','lb/Tc Cu blíster',10],
+ ['mi','Minado','$/Tc min.',1.5],['tc','Transporte de mineral','$/Tc min.',1],['co','Concentración','$/Tc min.',2],['gg','Gastos generales','$/Tc min.',0.8],['ad','Administración y depreciación','$/Tc min.',0.7],
+ ['FF','Flete a fundición','$/Tc conc.',6.5],['FU','Fundición','$/Tc conc.',70],['FR','Flete a refinería','$/Tc Cu blíster',1.2],['RF','Refinación','$/Tc Cu blíster',180],['GV','Gastos de venta y entrega','$/lb Cu',0.05],['GP','Gastos generales de planta','$/lb Cu',0.1],['CR','Créditos (regalías)','$/Tc min.',0.52]];
+const L2=[['inv','Inversión','$ millones',5460],['cap','Capacidad','millones t/año',15],['cp','Costo de producción','$ millones/año',1365],['go','Gastos de operación','$ millones/año',728],['ut','Utilidad buscada','$ millones/año',364],['tr','Tiempo de retorno','años',3],['rm','Recuperación metalúrgica','%',70],['p','Precio del oro','$/kg',1024704],['st','Paso de la tabla de precios','$/kg',640440]];
+const L3=[['op','Costo de operación','$/TM',182]];
+const L3M=[{el:'Cu',u:'%',g:0.76,p:40.12,r:0.92,f:0.8},{el:'Ag',u:'g/t',g:12,p:3218,r:0.78,f:0.7},{el:'Mo',u:'%',g:0.022,p:80.25,r:0.8,f:0.75}];
+const dflt=a=>Object.fromEntries(a.map(x=>[x[0],x[3]]));
+L1.forEach(x=>{if(/^\$/.test(x[2])&&x[0]!=='P')x[3]=+(x[3]*FX0).toFixed(2)});
+S.lc=S.lc||{t:'1',a:dflt(L1),b:dflt(L2),c:{...dflt(L3),m:clone(L3M)}};
+const grid=(pre,arr,o)=>'<div class="row">'+arr.map(([k,l,u])=>fld(`${pre}-${k}`,`${l} (${u})`,o[k])).join('')+'</div>';
+function renderLC(){
+ const C=S.lc;
+ $('lc1in').innerHTML=grid('lc1',L1,C.a);
+ $('lc2in').innerHTML=grid('lc2',L2,C.b);
+ $('lc3in').innerHTML=grid('lc3',L3,C.c)+C.c.m.map((m,i)=>`<div class="card"><h3>${esc(m.el)||'Metal'}<button data-rm="q${i}">Quitar</button></h3><div class="row">
+ ${fld(`q${i}-el`,'Elemento',m.el,'text')}
+ ${fld(`q${i}-u`,'Unidad de ley',m.u,0,[['%','% (precio $/kg)'],['g/t','g/t (precio $/kg)']])}
+ ${fld(`q${i}-g`,`Ley ${m.u}`,m.g)}
+ ${fld(`q${i}-p`,'Precio $/kg',m.p)}
+ ${fld(`q${i}-r`,'Recuperación (0 a 1)',m.r)}
+ ${fld(`q${i}-f`,'Factor maquila (0 a 1)',m.f)}</div></div>`).join('')+'<button class="add" id="addQ">Agregar metal</button>';
+ calcLC();
+}
+function ben1(a,L){
+ const n=k=>num(a[k]);
+ const g12=L*2000*n('RM')/10000,g13=n('LC')*2000/100,g14=g12?g13/g12:NaN,g15=n('PF')/g14,g16=g12-g15,g17=n('PR')*g16/2000,g18=g16-g17;
+ const t={FF:n('FF')/g14,FU:n('FU')/g14,FR:n('FR')*g16/2000,RF:n('RF')*g16/2000,GV:n('GV')*g16,GP:n('GP')*g16};
+ const g27=Object.values(t).reduce((x,y)=>x+y,0),mine=n('mi')+n('tc')+n('co')+n('gg')+n('ad');
+ const k12=mine+g27,k13=k12-n('CR'),k14=g18*n('P');
+ return{g12,g13,g14,g15,g16,g17,g18,g27,mine,k12,k13,k14,k15:k14-k13};
+}
+function calcLC(){
+ const C=S.lc;
+ ['1','2','3'].forEach(x=>$('lc'+x).hidden=x!==C.t);
+ document.querySelectorAll('[data-lc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lc===C.t));
+ // 1
+ const a=C.a,r=ben1(a,num(a.L));
+ const b0=ben1(a,0.0001).k15,b1=ben1(a,1).k15,cut=b1!==b0?0.0001-b0*(1-0.0001)/(b1-b0):NaN;
+ $('lc1-cut').textContent=fmt(cut,3)+' % Cu';
+ $('lc1-v').textContent=fmt(r.k14);$('lc1-c').textContent=fmt(r.k13);$('lc1-b').textContent=fmt(r.k15);$('lc1-rc').textContent=fmt(r.g14,1);
+ $('lc1-msg').innerHTML=r.k15>1?'<span class="ok">Yacimiento rentable</span>':'<span class="bad">Yacimiento no rentable o en equilibrio</span>';
+ $('lc1-det').innerHTML=[['Cu recuperado',r.g12,'lb Cu/Tc min.'],['Cu en concentrado',r.g13,'lb Cu/Tc conc.'],['Razón de concentración',r.g14,'Tc min./Tc conc.'],['Pérdida en fundición',r.g15,'lb Cu/Tc min.'],['Cu después de fundición',r.g16,'lb Cu/Tc min.'],['Pérdida en refinación',r.g17,'lb Cu/Tc min.'],['Cu vendible',r.g18,'lb Cu/Tc min.'],['Costo de mina',r.mine,'$/Tc min.'],['Costo de tratamiento',r.g27,'$/Tc min.'],['Costo total',r.k12,'$/Tc min.']].map(([l,v,u])=>`<tr><td>${l}</td><td>${fmt(v,3)}</td><td>${u}</td></tr>`).join('');
+ const gs=[0.2,0.4,0.6,0.8,1,1.2].map(L=>[L,ben1(a,L).k15]),mx=Math.max(1,...gs.map(x=>Math.abs(x[1])));
+ $('lc1-sens').innerHTML=gs.map(([L,v])=>`<div class="bar${v<0?' n':''}"><span>${fmt(L,1)} % Cu</span><i style="width:${Math.abs(v)/mx*100}%"></i><span>${fmt(v)}</span></div>`).join('');
+ // 2
+ const B=C.b,lc=p=>{const d=p*(num(B.rm)/100)/OZ,q=x=>num(B.cap)&&d?(x/num(B.cap))/d:NaN;return[q(num(B.cp)),q(num(B.cp)+num(B.go)),q(num(B.cp)+num(B.go)+num(B.ut)),q(num(B.cp)+num(B.go)+(num(B.tr)?num(B.inv)/num(B.tr):0))]};
+ const base=lc(num(B.p));
+ $('lc2-k').innerHTML=['Producción','Total','Utilidad','Inversión'].map((l,i)=>`<div><span class="sub">${l}</span><b>${fmt(base[i],3)}</b></div>`).join('');
+ $('lc2-t').innerHTML=[0,1,2,3,4].map(i=>{const p=num(B.p)+i*num(B.st);return`<tr><td>${fmt(p,0)}</td>${lc(p).map(v=>`<td>${fmt(v,3)}</td>`).join('')}</tr>`}).join('');
+ // 3
+ const M=C.c.m.map(m=>({el:m.el,v:m.u==='%'?1000*num(m.p)*num(m.r)*num(m.f)*num(m.g)/100:num(m.g)*num(m.p)*num(m.r)*num(m.f)/1000}));
+ const tot=M.reduce((x,m)=>x+m.v,0),cu=C.c.m[0],cuv=M[0]?.v;
+ const eq=cuv?num(cu.g)*tot/cuv:NaN,cut3=tot?num(C.c.op)*num(cu?.g)/cuv:NaN;
+ $('lc3-v').textContent='$ '+fmt(tot)+' /TM';$('lc3-eq').textContent=fmt(eq,3)+' % '+esc(cu?.el||'');$('lc3-cut').textContent=fmt(cut3,3)+' % '+esc(cu?.el||'');
+ $('lc3-msg').innerHTML=tot>num(C.c.op)?`<span class="ok">El mineral vale más que su costo de operación por ${fmt(tot-num(C.c.op))} $/TM.</span>`:'<span class="bad">El mineral no cubre su costo de operación.</span>';
+ const m3=Math.max(1e-9,...M.map(m=>m.v));
+ $('lc3-bars').innerHTML=M.map(m=>`<div class="bar"><span>${esc(m.el)} ${tot?fmt(m.v/tot*100,1):'–'} %</span><i style="width:${m.v/m3*100}%"></i><span>${fmt(m.v)}</span></div>`).join('');
+ try{const {_sum,_nsr,...s}=S;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+document.addEventListener('input',e=>{
+ const id=e.target.id;let m=id.match(/^lc([123])-(\w+)$/);
+ if(m){S.lc[{1:'a',2:'b',3:'c'}[m[1]]][m[2]]=e.target.value;return calcLC()}
+ m=id.match(/^q(\d+)-(\w+)$/);if(m){S.lc.c.m[+m[1]][m[2]]=e.target.value;m[2]==='u'?renderLC():calcLC()}
+});
+document.addEventListener('change',e=>{if(/^q\d+-el$/.test(e.target.id))renderLC()});
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.dataset.lc){S.lc.t=t.dataset.lc;calcLC()}
+ else if(t.dataset.rm&&t.dataset.rm[0]==='q'){S.lc.c.m.splice(+t.dataset.rm.slice(1),1);renderLC()}
+ else if(t.id==='addQ'){S.lc.c.m.push({el:'',u:'g/t',g:0,p:0,r:0.8,f:0.7});renderLC()}
+});
+renderLC();
+
+// ---- liquidación (Excel "Comercializacion Conc-Min")
+const LQD={mode:1,un:2,C3:90.7,C4:15.43,C5:154.3,C6:2.2,I4:166.3,I5:1568.6,I6:25,I7:30,I8:10,I9:5,I11:100,I14:85,I15:80,I16:90,
+ imp:{Zn:[0,7,1,6],As:[0,1,0.1,10],Sb:[0,1,0.1,10],Bi:[0,0,0,0],Pb:[0,0,0,0],'Pb+Zn':[null,8,1,10]},
+ C17:2389270,D17:3843,C18:28050,D18:321,C19:241030,D19:3952,L3:40,L4:60,L6:281,L7:1606,L8:0,L10:0,L11:95,L12:1.03,L14:95,L15:34.29,L17:1.3};
+S.lq=S.lq||clone(LQD);
+function lqU(){const t=S.lq.un==1;return{t:t?'tc':'TMS',oz:t?'oz/tc':'g/t',pq:t?'$/oz':'$/kg',q:t?'oz':'kg',pt:t?'$/tc':'$/TMS',cu:t?'$/lb':'$/t',cuq:t?'lb':'t'}}
+function lqF(k,l,show=true){return show?fld('lq-'+k,l,S.lq[k]):''}
+function renderLQ(){
+ const L=S.lq,u=lqU(),m=+L.mode;
+ document.querySelectorAll('[data-lq]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lq==m));
+ document.querySelectorAll('[data-lu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lu==L.un));
+ const imp=Object.entries(L.imp).map(([el,a],i)=>`<div class="card"><h3>${el}</h3><div class="row">
+ ${el==='Pb+Zn'?`<div><label>Ley (suma de Pb y Zn) %</label><input disabled value="${fmt(num(L.imp.Pb[0])+num(L.imp.Zn[0]),2)}" id="lq-pbzn"></div>`:fld(`lqi-${i}-0`,m==2?'Ley mineral %':'Ley concentrado %',a[0])}
+ ${fld(`lqi-${i}-1`,'Libre %',a[1])}${fld(`lqi-${i}-2`,'Exceso, cada %',a[2])}${fld(`lqi-${i}-3`,'Tarifa $ por exceso, por t',a[3])}</div></div>`).join('');
+ $('lqIn').innerHTML=
+ `<h2>Lote</h2><div class="row">${lqF('C3','Lote ('+u.t+(m==3?' de concentrado':' de mineral')+')')}
+ ${lqF('C4','Au mineral ('+u.oz+')',m!=3)}${lqF('C5','Ag mineral ('+u.oz+')',m!=3)}${lqF('C6','Cu mineral (%)',m!=3)}</div>`+
+ (m!=2?`<h2>Concentrado</h2><div class="row">${lqF('I4','Ensaye Au ('+u.oz+')')}${lqF('I5','Ensaye Ag ('+u.oz+')')}${lqF('I6','Ensaye Cu (%)')}${lqF('I7','Fe (%)')}${lqF('I8','SiO2 (%)')}${lqF('I9','Al2O3 (%)')}
+ ${lqF('I11','Costo de concentrar ('+u.pt+' mineral)',m==1)}${lqF('I14','Recuperación Au %',m==1)}${lqF('I15','Recuperación Ag %',m==1)}${lqF('I16','Recuperación Cu %',m==1)}</div>`:'')+
+ `<h2>Precios y deducciones de refinación</h2><div class="row">${lqF('C17','Au '+u.pq)}${lqF('D17','Ded. ref. Au '+u.pq)}${lqF('C18','Ag '+u.pq)}${lqF('D18','Ded. ref. Ag '+u.pq)}${lqF('C19','Cu '+u.cu)}${lqF('D19','Ded. ref. Cu '+u.cu)}</div>
+ <h2>Fletes, maquila y pagables</h2><div class="row">${lqF('L3','Flete mineral ('+u.pt+')',m==2)}${lqF('L4','Flete concentrado ('+u.pt+')',m!=2)}${lqF('L6','Gastos de venta ('+u.pt+')')}${lqF('L7','Maquila ('+u.pt+')')}${lqF('L8','Flete terrestre ('+u.pt+')')}
+ ${lqF('L11','Pagable Au %')}${lqF('L12','Ley mínima pagable Au ('+u.oz+')')}${lqF('L14','Pagable Ag %')}${lqF('L15','Deducción mínima Ag ('+u.oz+')')}${lqF('L17','Deducción Cu (unidades %)')}</div>
+ <h2>Impurezas penalizables</h2><p class="help">Penalidad = (ley − libre) ÷ exceso × tarifa × peso, como en tu Excel.</p>${imp}`;
+ calcLQ();
+}
+function calcLQ(){
+ const L=S.lq,m=+L.mode,u=lqU(),n=k=>num(L[k]),k=L.un==1?2000:1,g2=L.un==1?1:1/1000;
+ const peso=m==1?(n('I6')?n('C3')*(n('C6')/100)*(n('I16')/100)/(n('I6')/100):0):n('C3');
+ const gAu=m==2?n('C4'):n('I4'),gAg=m==2?n('C5'):n('I5'),gCu=m==2?n('C6'):n('I6');
+ const pAu=gAu>=n('L12')?gAu*peso*n('L11')/100*g2:0;
+ const pAg=gAg>=n('L15')?Math.min(gAg*peso*n('L14')/100,gAg*peso-peso*n('L15'))*g2:0;
+ const pCu=Math.max(0,(gCu-n('L17'))/100)*k*peso;
+ const $Au=pAu*(n('C17')-n('D17')),$Ag=pAg*(n('C18')-n('D18')),$Cu=pCu*(n('C19')-n('D19')),pagos=$Au+$Ag+$Cu;
+ const flete=(m==2?peso*n('L3'):peso*n('L4'))+peso*n('L6')+peso*n('L8'),maq=peso*n('L7'),cc=m==1?n('C3')*n('I11'):0;
+ const I=L.imp,lv=el=>el==='Pb+Zn'?num(I.Pb[0])+num(I.Zn[0]):num(I[el][0]);
+ const pen=Object.keys(I).reduce((a,el)=>{const [_,lib,ex,ta]=I[el].map(num);return a+(!ex||!ta?0:Math.max(0,(lv(el)-lib)/ex)*ta*peso)},0);
+ const cargos=flete+maq+cc+pen,net=pagos-cargos;
+ $('lq-net').textContent='$ '+fmt(net,0);$('lq-peso').textContent=fmt(peso,2)+' '+u.t+(m==1?' conc.':'');
+ $('lq-pl').textContent=m==1?'Peso de concentrado':'Peso liquidado';
+ $('lq-pt').textContent=peso?fmt(net/peso):'–';$('lq-ul').textContent='Neto por '+u.t+' $';
+ $('lq-mxn').textContent=num(S.fx)?fmt(net/num(S.fx),0):'–';
+ if($('lq-pbzn'))$('lq-pbzn').value=fmt(lv('Pb+Zn'),2);
+ $('lq-cont').textContent=m==3?`${fmt(n('I4')*peso*g2,2)} ${u.q} Au, ${fmt(n('I5')*peso*g2,1)} ${u.q} Ag`:`${fmt(n('C4')*n('C3')*g2,2)} ${u.q} Au, ${fmt(n('C5')*n('C3')*g2,1)} ${u.q} Ag, ${fmt(n('C3')*n('C6')/100*k,0)} ${u.cuq} Cu`;
+ const it=[['Pago Au',$Au,0],['Pago Ag',$Ag,0],['Pago Cu',$Cu,0],['Fletes y gastos de venta',-flete,1],['Maquila',-maq,1],['Costo de concentrar',-cc,1],['Penalidades',-pen,1]].filter(x=>x[1]);
+ const mx=Math.max(1,...it.map(x=>Math.abs(x[1])),Math.abs(net));
+ $('lq-bars').innerHTML=it.map(([l,v,ng])=>`<div class="bar${ng?' n':''}"><span>${l}</span><i style="width:${Math.abs(v)/mx*100}%"></i><span>${fmt(v,0)}</span></div>`).join('')+`<div class="bar t"><span>Neto</span><i style="width:${Math.max(0,net)/mx*100}%"></i><span>${fmt(net,0)}</span></div>`;
+ $('lq-pay').innerHTML=[['Au',pAu,u.q,$Au],['Ag',pAg,u.q,$Ag],['Cu',pCu,u.cuq,$Cu]].map(([e,q,un,v])=>`<tr><td>${e}</td><td>${fmt(q,2)} ${un}</td><td>${fmt(v,0)}</td></tr>`).join('');
+ try{const {_sum,_nsr,...s}=S;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+document.addEventListener('input',e=>{const id=e.target.id;let m=id.match(/^lq-(\w+)$/);if(m&&m[1] in S.lq){S.lq[m[1]]=e.target.value;return calcLQ()}
+ m=id.match(/^lqi-(\d+)-(\d)$/);if(m){S.lq.imp[Object.keys(S.lq.imp)[+m[1]]][+m[2]]=e.target.value;calcLQ()}});
+document.addEventListener('click',e=>{const t=e.target;if(t.dataset.lq){S.lq.mode=+t.dataset.lq;renderLQ()}else if(t.dataset.lu){S.lq.un=+t.dataset.lu;renderLQ()}});
+renderLQ();
+
+// ---- mermas extra + laboratorio
+const CTL=['Ficha de especificación por producto y comprador','Contrato revisado: pagables, umbrales, escalones, QP y plazos','Plan de muestreo y verificación de equipos','Cadena de custodia y contramuestras selladas','Laboratorios y métodos aprobados o acreditados','Control independiente de humedad y peso','Balance de masa por lote y punto de transferencia','Modelo de liquidación paralelo antes de aceptar','Alertas tempranas por impurezas y desviaciones','Registro de reclamos, dirimencias y lecciones aprendidas'];
+S.mx=S.mx||{ley:25,pr:241030,bi:0,be:1000,bs:995.5,bf:0,ctl:[]};
+S.hl=S.hl||{tipo:'otro',d:[{m1:250,m2:1250,m3:1162.1},{m1:248,m2:1249,m3:1161.4},{m1:'',m2:'',m3:''},{m1:'',m2:'',m3:''}],sub:[{t:500,w:8.6},{t:500,w:8.9}],mr:12,ar:85,mp:488,ap:6.2};
+const XF={'m-ley':'ley','m-pr':'pr','bm-i':'bi','bm-e':'be','bm-s':'bs','bm-f':'bf'},HF={'h-tipo':'tipo','rt-mr':'mr','rt-ar':'ar','rt-mp':'mp','rt-ap':'ap'};
+function renderMX(){
+ Object.entries(XF).forEach(([id,k])=>$(id).value=S.mx[k]);Object.entries(HF).forEach(([id,k])=>$(id).value=S.hl[k]);
+ $('ctl').innerHTML=CTL.map((c,i)=>`<label style="display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);min-height:44px"><input type="checkbox" id="ctl-${i}" style="width:22px;min-height:22px;margin:0"${S.mx.ctl[i]?' checked':''}>${c}</label>`).join('');
+ $('hdet').innerHTML=S.hl.d.map((d,i)=>`<div class="card"><h3>Determinación ${i+1}${i>1?' (solo si hace falta)':''}</h3><div class="row">${fld(`hd${i}-m1`,'m1 bandeja (g)',d.m1)}${fld(`hd${i}-m2`,'m2 con muestra húmeda (g)',d.m2)}${fld(`hd${i}-m3`,'m3 con muestra seca (g)',d.m3)}</div><p id="hd${i}-x" class="sub"></p></div>`).join('');
+ $('hsub').innerHTML=S.hl.sub.map((s,i)=>`<div class="card"><h3>Sublote ${i+1}<button data-rm="h${i}">Quitar</button></h3><div class="row">${fld(`hs${i}-t`,'Masa (t)',s.t)}${fld(`hs${i}-w`,'Humedad %',s.w)}</div></div>`).join('');
+ calcMX();
+}
+function hX(d){const a=num(d.m1),b=num(d.m2),c=num(d.m3);return d.m2===''||d.m3===''||b-a<=0?null:(b-c)*100/(b-a)}
+function calcMX(){
+ const M=S.m,o=num(M.mow)*(1-num(M.moh)/100),dd=num(M.mdw)*(1-num(M.mdh)/100);
+ const hum=num(M.mow)*(num(M.mdh)-num(M.moh))/100,fis=(num(M.mow)-num(M.mdw))*(1-num(M.mdh)/100),tot=o-dd;
+ const mx=Math.max(1e-9,Math.abs(hum),Math.abs(fis),Math.abs(tot));
+ $('m-bars').innerHTML=[['Cambio de humedad',hum],['Peso físico y medición',fis],['Total',tot]].map(([l,v],i)=>`<div class="bar${i==2?' t':''}"><span>${l}</span><i style="width:${Math.abs(v)/mx*100}%"></i><span>${fmt(v,2)}</span></div>`).join('');
+ const met=tot*num(S.mx.ley)/100;$('m-met').textContent=fmt(met,2)+' t';$('m-exp').textContent=fmt(met*num(S.mx.pr),0);
+ const X=S.mx,bal=num(X.bi)+num(X.be)-num(X.bs)-num(X.bf);
+ $('bm-out').innerHTML=`Diferencia sin explicar: <b>${fmt(bal,2)} t</b>`+(num(X.be)?` (${fmt(bal/num(X.be)*100,2)} % de las entradas)`:'');
+ const H=S.hl,pz=H.tipo==='pbzn',r1=pz?0.14:0.20,r2=pz?0.18:0.25;
+ const xs=H.d.map(hX);xs.forEach((x,i)=>{const e=$(`hd${i}-x`);if(e)e.textContent=x==null?'':'X = '+fmt(x,2)+' %'});
+ let res=null,msg='';
+ if(xs[0]!=null&&xs[1]!=null){
+  if(Math.abs(xs[0]-xs[1])<=r1){res=(xs[0]+xs[1])/2;msg=`<span class="ok">Diferencia ${fmt(Math.abs(xs[0]-xs[1]),2)} ≤ r1 ${fmt(r1,2)}: se promedian las dos.</span>`}
+  else if(xs.every(x=>x!=null)){const s=[...xs].sort((a,b)=>a-b);if(s[3]-s[0]<=r2){res=s.reduce((a,b)=>a+b)/4;msg=`<span class="ok">Rango ${fmt(s[3]-s[0],2)} ≤ r2 ${fmt(r2,2)}: promedio de las cuatro.</span>`}else{res=(s[1]+s[2])/2;msg=`<span class="bad">Rango ${fmt(s[3]-s[0],2)} > r2 ${fmt(r2,2)}: se descartan la mayor y la menor y se promedian las dos de en medio.</span>`}}
+  else msg=`<span class="bad">Diferencia ${fmt(Math.abs(xs[0]-xs[1]),2)} > r1 ${fmt(r1,2)}: haz dos determinaciones más.</span>`;
+ }else msg='Captura al menos dos determinaciones.';
+ S._hres=res;$('h-res').textContent=res==null?'–':fmt(res,2)+' %';$('h-msg').innerHTML=msg;
+ const st=H.sub.reduce((a,s)=>a+num(s.t),0),wl=st?H.sub.reduce((a,s)=>a+num(s.t)*num(s.w),0)/st:null;S._hlot=wl;
+ $('h-lot').textContent=wl==null?'–':fmt(wl,2)+' %';
+ const mr=num(H.mr),mp=num(H.mp);$('rt-res').textContent=mr+mp?fmt((mr*num(H.ar)+mp*num(H.ap))/(mr+mp),2)+' g/t':'–';
+ try{const {_sum,_nsr,_hres,_hlot,...s}=S;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(XF[id]){S.mx[XF[id]]=e.target.value;return calcMX()}
+ if(HF[id]){S.hl[HF[id]]=e.target.value;return calcMX()}
+ if(MF[id])return calcMX();
+ let m=id.match(/^ctl-(\d+)$/);if(m){S.mx.ctl[+m[1]]=e.target.checked;return calcMX()}
+ m=id.match(/^hd(\d)-(m\d)$/);if(m){S.hl.d[+m[1]][m[2]]=e.target.value;return calcMX()}
+ m=id.match(/^hs(\d+)-(\w)$/);if(m){S.hl.sub[+m[1]][m[2]]=e.target.value;return calcMX()}
+});
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.rm&&t.dataset.rm[0]==='h'){S.hl.sub.splice(+t.dataset.rm.slice(1),1);renderMX()}
+ else if(t.id==='addH'){S.hl.sub.push({t:0,w:0});renderMX()}
+ else if(t.id==='hUse'||t.id==='hUse2'){const v=t.id==='hUse'?S._hres:S._hlot;if(v==null){$('h-note').textContent='Todavía no hay resultado para copiar.';return}S.h2o=+v.toFixed(2);render();$('h-note').textContent=`Humedad de ${fmt(v,2)} % copiada a la pestaña Concentrado.`}
+});
+renderMX();
+
+// (proforma)
+
+// ---- proforma PDF para el minero
+const LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAEbAbgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6oooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKybvxRpll4isdAuJxHfX0UksCno+zGVz/ewc49Aa0Ly6Szt3mfoo4HqfSvmb9orVL2y1Pw1q9pO0N7BNNNHKp5RhsIrkr4pU5xprdmtOlz3Z9P0VyXwv8AH1r8RfCdtq0WxLpf3V5AD/qpgOfwPUexrra6k7q6M2rOzCiiimIKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKoarefZ4WVT8xFZVqqpQc5DjFydkY3iC/8AtM4gQ/u4+vua8B/aNj3RaCfRp/5JXtzLuJY8k8k143+0PFmHQv8Afm/ktfMU6zqYjnl1PShFJJI4j4N/ECX4deKUuJXY6XeYhvYxz8ueHA9V6/TIr7QgniuYY54ZFkikUOjqchlIyCK+A0hr6L/Z3+I/2i3Hg3VJf30Kl9Pkc/fj6mLPqvUe30r3cNW15WY4ildcyPdKKKK7ziCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArzr4keNL3wZqOj6xAGm08yvbXcAP31IBDD/aG04/Ku9vJvLTaPvN+leefFvS/wC0fA94QuWtmScfgcH9Ca8nHYtxkoQe2504eCcvePQNJ1az1zToNRsJlmtrhd6OO49D6EelW6+bvhZ8Q5PBt/8AYr12fSLlvnXr5DH+Me3qK+jopo54UmikV4nUMrqcgg9wa7cNiY1o36k16DpSt0G3M628RduewHqa5u9naeQ5OcHk+pqxqmomVyVPyg7U/qazlYGvCzHF+1lyR2RtRpWV2NIryL9oCPfb6J7PN/Ja9gfAGc181/Erx6PFniuS3t3B0uwJghYdHfPzP9CRgewrjwsHKd10OmO5yaQVespbnTrmC+spWhu7aRZoZF6qwORTlgx1HNTJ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';
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const hoy=()=>{const d=new Date();return `${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`};
+S.pf=S.pf||{at:'Quien corresponda',fe:'',pr:'Mineral: Breña (Au Ag)',or:'',en:'Torreón, Coah',fo:'',me:0,fd:'a cargo de PROMETALVA',fi:0,mo:0,iv:'',cp:''};
+const PF=['at','fe','pr','or','en','fo','me','fd','fi','mo','iv','cp'];
+function renderPF(){PF.forEach(k=>$('pf-'+k).value=k==='fe'&&!S.pf.fe?hoy():S.pf[k])}
+function pfData(){
+ const B=S.b,P=S.pf,tmh=num(B.wmt),hum=num(B.h2o),mer=num(P.me),tmsb=tmh*(1-hum/100),tms=tmsb*(1-mer/100);
+ const au=B.metals.find(m=>String(m.el).trim().toLowerCase()==='au');
+ const tp=(base,str)=>{const t=tiers(str);if(!t.length)return num(base);const g=au?num(au.g):0,x=t.filter(r=>g>=r[0]).pop();return x?x[1]:0};
+ const pc=tp(B.pc,B.pcs);
+ const NM={au:'Oro (Au)',ag:'Plata (Ag)',cu:'Cobre (Cu)',pb:'Plomo (Pb)',zn:'Zinc (Zn)'};
+ const mets=B.metals.map(m=>{const v=m.u==='%'?num(m.g)/100*num(m.price):num(m.g)/1000*num(m.price);return{n:NM[String(m.el).trim().toLowerCase()]||m.el,u:m.u,g:num(m.g),p:v*pc/100}});
+ const vt=mets.reduce((a,m)=>a+m.p,0),fl=num(P.fi)*tms,mo=num(P.mo)*tms,ded=fl+mo,lote=vt*tms;
+ const iva=String(P.iv).trim()===''?null:lote*num(P.iv)/100,pago=lote-ded+(iva||0);
+ return{tmh,hum,mer,tmsb,tms,mets,vt,fl,mo,ded,lote,iva,pago,pc};
+}
+function calcPF(){const d=pfData();$('pf-tot').textContent='$ '+fmt(d.pago,2)}
+const n2=(x,dg=2)=>{const s=fmt(x,dg);return s.includes('.')?s.replace(/0+$/,'').replace(/\.$/,''):s};
+async function makePDF(){
+ const msg=$('pf-msg');msg.textContent='Generando…';
+ if(!window.jspdf){await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=ok;s.onerror=ko;document.head.append(s)})}
+ const d=pfData(),P=S.pf,doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),k=0.9;
+ const NAVY='#12304f',BLUE='#3a7dbf',LIGHT='#eaf2f9',INK='#1b2a3a';
+ const T=(t,x,y,sz,c,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(c);doc.text(String(t),x*k,y*k)};
+ const Rc=(x,y,w,hh,c)=>{doc.setFillColor(c);doc.rect(x*k,y*k,w*k,hh*k,'F')};
+ const L=47,Rr=633;
+ try{doc.addImage(LOGO,'JPEG',58*k,11*k,122*k,79*k)}catch(e){}
+ T('PROFORMA',318,61,21,NAVY,1);doc.setFont('helvetica','bold');doc.setFontSize(21);T('INDICATIVA',318+doc.getTextWidth('PROFORMA ')/k,61,21,BLUE,1);
+ T('ORO Y PLATA | MXN',454,77,7.5,NAVY);
+ doc.setDrawColor(BLUE);doc.setLineWidth(1.3);doc.line(L*k,93*k,Rr*k,93*k);
+ Rc(L,107,Rr-L,100,LIGHT);Rc(L,107,3,100,BLUE);
+ [['ATENCIÓN A',P.at,'FECHA',P.fe||hoy()],['PRODUCTO',P.pr,'ENTREGA',P.en],['ORIGEN',P.or,P.fo?'ENSAYE':'',P.fo]].forEach((r,i)=>{const y=128+i*31;T(r[0],58,y+5,7,NAVY,1);T(r[2],371,y+5,7,NAVY,1);T(r[1]||'',143,y-1,8.5,INK);T(r[3]||'',438,y-1,8.5,INK)});
+ let y=229;
+ const sec=(n,t)=>{T(n,L,y,8.5,BLUE,1);T(t,71,y,8.5,NAVY,1);doc.setDrawColor(LIGHT);doc.setLineWidth(.8);doc.line(L*k,(y+9)*k,Rr*k,(y+9)*k);y+=24};
+ const tab=(cols,rows,boldLast)=>{Rc(L,y,Rr-L,25,NAVY);cols.forEach(([x,t])=>T(t,x,y+16,7,'#ffffff',1));y+=25;
+  rows.forEach((r,i)=>{const hh=cols.length>3?29:25;if(i%2)Rc(L,y,Rr-L,hh,LIGHT);const last=boldLast&&i===rows.length-1;
+   r.forEach((v,j)=>T(v,j?cols[j][0]-2:cols[j][0],y+(j?12:hh-8),j?8:8.5,last&&!j?NAVY:INK,last&&!j));y+=hh});y+=18};
+ sec('01','TONELAJE Y CONDICIONES DEL LOTE');
+ tab([[56,'Concepto'],[483,'Valor']],[['TMH',n2(d.tmh)],['Humedad',n2(d.hum)+'%'],['TMS brutas',n2(d.tmsb)],['Merma',n2(d.mer)+'%'],['TMS netas',n2(d.tms)]]);
+ sec('02','CONTENIDOS Y VALOR PAGABLE');
+ tab([[56,'Elemento'],[201,'Unidad'],[321,'Ley'],[483,'Pagable por TMS (MXN)']],[...d.mets.map(m=>[m.n,m.u,n2(m.g),fmt(m.p,2)]),['VALOR POR TMS','','',fmt(d.vt,2)]],true);
+ sec('03','DEDUCIBLES Y LIQUIDACIÓN');
+ tab([[56,'Concepto'],[233,'Detalle'],[483,'Importe (MXN)']],[['Flete',P.fd||(num(P.fi)?'$'+fmt(num(P.fi),2)+' por tonelada':''),fmt(d.fl,2)],['Molienda','$'+n2(num(P.mo))+' por tonelada',fmt(d.mo,2)],['Total deducibles','',fmt(d.ded,2)],['Valor del lote',n2(d.tms)+' TMS',fmt(d.lote,2)],['IVA',d.iva==null?'N/A':n2(num(P.iv))+'%',d.iva==null?'N/A':fmt(d.iva,2)]]);
+ Rc(L,y,Rr-L,48,NAVY);T('PAGO TOTAL MXN',60,y+28,8.5,BLUE,1);T('$'+fmt(d.pago,2),406,y+31,19,'#ffffff');y+=66;
+ if(P.cp){T('Condiciones de pago: ',L,y,8.5,NAVY,1);doc.setFont('helvetica','bold');doc.setFontSize(8.5);T(P.cp,L+doc.getTextWidth('Condiciones de pago: ')/k,y,8.5,INK)}
+ T('Proforma indicativa - Sujeta a análisis y confirmación final.',L,858,6,'#5b6b7b');
+ const blob=doc.output('blob'),name='Proforma_'+(String(P.pr).replace(/^Mineral:\s*/i,'').replace(/[^\wáéíóúñÁÉÍÓÚÑ -]+/g,'').trim().replace(/\s+/g,'_')||'lote')+'.pdf';
+ let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
+ if(dl){try{await dl.save({filename:name,data:blob});msg.textContent='PDF listo: '+name}catch(e){msg.textContent='No se guardó el PDF ('+(e&&e.message||'cancelado')+').'}}
+ else{const u=URL.createObjectURL(blob);msg.textContent='';const a=document.createElement('a');a.href=u;a.download=name;a.textContent='Descargar '+name;msg.append(a);
+  const f=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){const b=document.createElement('button');b.textContent='Compartir (WhatsApp, correo…)';b.style.marginLeft='10px';b.onclick=()=>navigator.share({files:[f],title:name}).catch(()=>{});msg.append(' ',b)}
+  try{a.click()}catch(e){}}
+}
+async function pdfToImage(file){
+ if(!window.pdfjsLib){for(const u of['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'])await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)})}
+ const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pg=await pdf.getPage(1),vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');
+ cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+ return await new Promise(r=>cv.toBlob(r,'image/png'));
+}
+async function readAssay(file){
+ const out=$('pf-read'),img=$('pf-prev');out.textContent='Leyendo el ensaye…';
+ let blob=file;if(file.type==='application/pdf'){try{blob=await pdfToImage(file)}catch(e){out.textContent='Sin internet no se puede mostrar el PDF; captura las leyes a mano o sube una foto del ensaye.';return}}
+ img.src=URL.createObjectURL(blob);img.style.display='block';
+ let sm=null;try{sm=await window.claude?.use?.('sample')}catch(e){}
+ let lim={};try{lim=sm?await sm.limits():{}}catch(e){}
+ if(!sm||!lim.images){out.textContent='En esta versión del teléfono las leyes se capturan a mano viendo la imagen del ensaye.';return}
+ try{const v=await sm.json('Esta imagen es un certificado de ensaye de mineral. Extrae los datos y responde SOLO con JSON con estas claves: "muestra" (nombre o identificación de la muestra), "au_gt" (oro en gramos por tonelada, número), "ag_gt" (plata en gramos por tonelada, número; si viene en kg/t multiplica por 1000), "laboratorio" (nombre corto del laboratorio), "folio" (número de control o certificado), "cliente" (nombre del cliente), "fecha" (fecha del ensaye). Usa null si un dato no aparece.',{images:[blob]});
+  const B=S.b,set=(el,val)=>{if(val==null||!isFinite(+val))return;let m=B.metals.find(x=>String(x.el).trim().toLowerCase()===el.toLowerCase());if(!m){m={el:el,u:'g/t',g:0,price:0};B.metals.push(m)}m.u='g/t';m.g=+val};
+  set('Au',v.au_gt);set('Ag',v.ag_gt);
+  if(v.muestra)S.pf.pr='Mineral: Breña (Au Ag) - '+String(v.muestra).slice(0,60);
+  if(v.laboratorio||v.folio)S.pf.fo=[v.laboratorio,v.folio?'No. '+v.folio:''].filter(Boolean).join(' ').slice(0,60);
+  if(v.cliente&&(!S.pf.at||S.pf.at==='Quien corresponda'))S.pf.at=String(v.cliente).slice(0,60);
+  renderX();renderPF();calcPF();
+  out.textContent=`Leído: Au ${v.au_gt??'?'} g/t, Ag ${v.ag_gt??'?'} g/t${v.muestra?', muestra '+v.muestra:''}. Revisa que coincida con el certificado.`;
+ }catch(e){out.textContent=e&&e.code==='rate_limited'?'Se alcanzó el límite de lecturas; intenta más tarde o captura a mano.':'No se pudieron leer las leyes. Captúralas a mano.'}
+}
+document.addEventListener('input',e=>{const m=e.target.id.match(/^pf-(\w\w)$/);if(m&&PF.includes(m[1])){S.pf[m[1]]=e.target.value;calcPF();try{const {_sum,_nsr,_hres,_hlot,...s}=S;localStorage.setItem(KEY,JSON.stringify(s))}catch(x){}}
+ else if(/^b/.test(e.target.id))calcPF()});
+document.addEventListener('change',e=>{if(e.target.id==='pf-file'&&e.target.files[0])readAssay(e.target.files[0])});
+document.addEventListener('click',e=>{if(e.target.id==='pfBtn')makePDF().catch(()=>{$('pf-msg').textContent='No se pudo generar el PDF.'})});
+renderPF();calcPF();
+
+// ---- precios en línea (Claude con búsqueda web)
+function applyLive(){const L=S.live;if(!L)return;const fx=num(L.usd_mxn)||num(S.fx);S.fx=+fx.toFixed(4);
+ const kg=u=>Math.round(num(u)*OZK*fx),t=u=>Math.round(num(u)*fx);
+ const map={Au:['g',L.au_usd_oz],Ag:['g',L.ag_usd_oz],Cu:['t',L.cu_usd_t],Zn:['t',L.zn_usd_t],Pb:['t',L.pb_usd_t]};
+ const set=(el,u,cb)=>{const k=map[String(el).trim()];if(k&&num(k[1]))cb(u==='g/t'||k[0]==='g'?kg(k[1]):t(k[1]))};
+ S.metals.forEach(m=>set(m.el,m.u,v=>m.price=v));S.b.metals.forEach(m=>set(m.el,m.u,v=>m.price=v));
+ if(num(L.au_usd_oz)){S.lq.C17=S.lq.un==1?Math.round(L.au_usd_oz*fx):kg(L.au_usd_oz);S.lc.b.p=kg(L.au_usd_oz)}
+ if(num(L.ag_usd_oz))S.lq.C18=S.lq.un==1?Math.round(L.ag_usd_oz*fx):kg(L.ag_usd_oz);
+ if(num(L.cu_usd_t)){S.lq.C19=S.lq.un==1?+(L.cu_usd_t/2204.62*fx).toFixed(2):t(L.cu_usd_t);S.mx.pr=t(L.cu_usd_t)}
+ S.lc.c.m.forEach(m=>{const k=map[String(m.el).trim()];if(k&&num(k[1]))m.p=k[0]==='g'?kg(k[1]):+(num(k[1])/1000*fx).toFixed(2)});
+ render();renderX();renderLC();renderLQ();renderMX();calcPF();
+}
+function showLive(){const L=S.live;if(!L)return;
+ $('liveMsg').textContent=`Precios del ${L.fecha||'día de la consulta'}: oro ${fmt(num(L.au_usd_oz),0)} US$/oz, plata ${fmt(num(L.ag_usd_oz),2)} US$/oz, cobre ${fmt(num(L.cu_usd_t),0)} US$/t, zinc ${fmt(num(L.zn_usd_t),0)} US$/t, plomo ${fmt(num(L.pb_usd_t),0)} US$/t, dólar ${fmt(num(L.usd_mxn),4)} pesos.`;
+ const box=$('liveSrc');box.textContent='';(L.fuentes||[]).filter(u=>/^https:\/\//.test(u)).slice(0,4).forEach((u,i)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Fuente '+(i+1);box.append(a,' ')});
+}
+(async()=>{let sm=null;try{sm=await window.claude?.use?.('sample')}catch(e){}
+ if(!sm)return;let lim={};try{lim=await sm.limits()}catch(e){}
+ if(!lim.webSearch)return;$('live').hidden=false;showLive();
+ $('liveBtn').addEventListener('click',async()=>{const b=$('liveBtn');b.disabled=true;b.textContent='Buscando precios…';
+  try{const v=await sm.json(`Busca en internet los precios de mercado más recientes (cierre o spot de hoy, o del último día hábil) y responde SOLO con un objeto JSON con estas claves: "fecha" (texto, fecha de los precios), "au_usd_oz" (oro, US$ por onza troy, LBMA o spot), "ag_usd_oz" (plata, US$ por onza troy), "cu_usd_t" (cobre LME, US$ por tonelada métrica), "zn_usd_t" (zinc LME, US$ por tonelada métrica), "pb_usd_t" (plomo LME, US$ por tonelada métrica), "usd_mxn" (pesos mexicanos por 1 dólar, FIX de Banxico o mercado), "fuentes" (lista de URLs https que usaste). Usa números, sin texto en los valores numéricos. Si no encuentras uno, pon null.`,{webSearch:true});
+   if(!v||!num(v.au_usd_oz))throw{message:'Sin datos'};
+   S.live=v;applyLive();showLive();b.textContent='Actualizar precios en línea';
+  }catch(e){$('liveMsg').textContent=e&&e.code==='rate_limited'?'Se alcanzó el límite de consultas; intenta más tarde.':e&&e.code==='not_granted'?'No se dio permiso para consultar. Puedes capturar los precios a mano.':'No se pudieron obtener precios. Intenta de nuevo o captúralos a mano.';b.textContent='Reintentar'}
+  b.disabled=false});
+})();
+document.addEventListener('click',e=>{if(e.target.dataset.p&&S.live)applyLive()});
+route();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
