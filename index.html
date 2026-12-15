@@ -175,7 +175,7 @@ dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;
 <button class="add" id="addB">Agregar metal</button>
 <h2>Tus costos</h2>
 <div class="row">
-<div><label for="b-fr">Flete a la planta $/t húmeda</label><input id="b-fr" type="number" step="any"></div>
+<div><label for="b-fr">Flete a la planta $/lote</label><input id="b-fr" type="number" step="any"></div>
 <div><label for="b-an">Ensayes y muestreo $/lote</label><input id="b-an" type="number" step="any"></div>
 <div><label for="b-ot">Otros (maniobras, comisiones) $/lote</label><input id="b-ot" type="number" step="any"></div>
 </div>
@@ -193,7 +193,7 @@ dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;
 <div><label for="pf-fo">Ensaye (laboratorio y folio)</label><input id="pf-fo" type="text"></div>
 <div><label for="pf-me">Merma %</label><input id="pf-me" type="number" step="any"></div>
 <div><label for="pf-fd">Flete: detalle</label><input id="pf-fd" type="text"></div>
-<div><label for="pf-fi">Flete descontado al minero $/t</label><input id="pf-fi" type="number" step="any"></div>
+<div><label for="pf-fi">Flete descontado al minero $/lote</label><input id="pf-fi" type="number" step="any"></div>
 <div><label for="pf-mo">Molienda descontada $/t</label><input id="pf-mo" type="number" step="any"></div>
 <div><label for="pf-iv">IVA % (vacío = N/A)</label><input id="pf-iv" type="text"></div>
 <div><label for="pf-cp">Condiciones de pago (opcional)</label><input id="pf-cp" type="text"></div>
@@ -483,10 +483,10 @@ const VIEWS=['brena','liquidacion','concentrado','mermas','ensayes','laboratorio
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'brena';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+v?'page':'false'))}
 addEventListener('hashchange',route);
 // ---- estado extra
-const BD={wmt:30,h2o:5,pc:50,pv:65,pcs:'',pvs:'',fr:350,an:3500,ot:2000,metals:[{el:'Au',u:'g/t',g:4,price:2389270},{el:'Ag',u:'g/t',g:120,price:28050}]};
+const BD={wmt:30,h2o:5,pc:50,pv:65,pcs:'',pvs:'',fr:10500,an:3500,ot:2000,metals:[{el:'Au',u:'g/t',g:4,price:2389270},{el:'Ag',u:'g/t',g:120,price:28050}]};
 const MD={mow:1000,moh:8,mdw:1004,mdh:8.6,tol:0.5,val:0};
 const ED=[{el:'Au',u:'g/t',a:30.4,b:29.6,lim:0.5,um:'30.1'},{el:'As',u:'%',a:4.1,b:4.0,lim:0.2,um:''}];
-if(!S.b||S.b.pc==null)S.b=clone(BD);S.m=S.m||clone(MD);S.e=S.e||clone(ED);
+if(!S.b||S.b.pc==null)S.b=clone(BD);else if(!S.b.frLote){S.b.fr=(+S.b.fr||0)*(+S.b.wmt||0)}S.b.frLote=1;S.m=S.m||clone(MD);S.e=S.e||clone(ED);
 const BF={'b-wmt':'wmt','b-h2o':'h2o','b-pc':'pc','b-pv':'pv','b-pcs':'pcs','b-pvs':'pvs','b-fr':'fr','b-an':'an','b-ot':'ot'},MF={'mo-w':'mow','mo-h':'moh','md-w':'mdw','md-h':'mdh','m-tol':'tol','m-val':'val'};
 const num=v=>+v||0;
 function renderX(){
@@ -524,7 +524,7 @@ function calcX(){
  const cont=rows.reduce((a,r)=>a+r.c,0),au=B.metals.find(m=>String(m.el).trim().toLowerCase()==='au');
  const pctB=(base,str)=>{const t=tiers(str);if(!t.length)return num(base);const g=au?num(au.g):0,x=t.filter(r=>g>=r[0]).pop();return x?x[1]:0};
  const pc=pctB(B.pc,B.pcs),pv=pctB(B.pv,B.pvs);
- const buy=cont*pc/100,sell=cont*pv/100,fr=num(B.h2o)<100?num(B.fr)/(1-num(B.h2o)/100):0;
+ const buy=cont*pc/100,sell=cont*pv/100,fr=dmt?num(B.fr)/dmt:0;
  const fixed=dmt?(num(B.an)+num(B.ot))/dmt:0,gain=sell-buy-fr-fixed,lot=gain*dmt;
  $('b-nsr').textContent='$ '+fmt(lot,0);$('b-buy').textContent='$ '+fmt(buy*dmt,0);$('b-sell').textContent='$ '+fmt(sell*dmt,0);
  $('b-pt').textContent='$ '+fmt(gain);$('b-mg').textContent=buy?fmt(lot/(buy*dmt)*100,1)+' %':'–';$('b-dmt').textContent=fmt(dmt,2);
@@ -749,6 +749,7 @@ const LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFB
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const hoy=()=>{const d=new Date();return `${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`};
 S.pf=S.pf||{at:'Quien corresponda',fe:'',pr:'Mineral: Breña (Au Ag)',or:'',en:'Torreón, Coah',fo:'',me:0,fd:'a cargo de PROMETALVA',fi:0,mo:0,iv:'',cp:''};
+if(!S.pf.fiLote){const B0=S.b;S.pf.fi=num(S.pf.fi)*num(B0.wmt)*(1-num(B0.h2o)/100)*(1-num(S.pf.me)/100)}S.pf.fiLote=1;
 const PF=['at','fe','pr','or','en','fo','me','fd','fi','mo','iv','cp'];
 function renderPF(){PF.forEach(k=>$('pf-'+k).value=k==='fe'&&!S.pf.fe?hoy():S.pf[k])}
 function pfData(){
@@ -758,7 +759,7 @@ function pfData(){
  const pc=tp(B.pc,B.pcs);
  const NM={au:'Oro (Au)',ag:'Plata (Ag)',cu:'Cobre (Cu)',pb:'Plomo (Pb)',zn:'Zinc (Zn)'};
  const mets=B.metals.map(m=>{const v=m.u==='%'?num(m.g)/100*num(m.price):num(m.g)/1000*num(m.price);return{n:NM[String(m.el).trim().toLowerCase()]||m.el,u:m.u,g:num(m.g),p:v*pc/100}});
- const vt=mets.reduce((a,m)=>a+m.p,0),fl=num(P.fi)*tms,mo=num(P.mo)*tms,ded=fl+mo,lote=vt*tms;
+ const vt=mets.reduce((a,m)=>a+m.p,0),fl=num(P.fi),mo=num(P.mo)*tms,ded=fl+mo,lote=vt*tms;
  const iva=String(P.iv).trim()===''?null:lote*num(P.iv)/100,pago=lote-ded+(iva||0);
  return{tmh,hum,mer,tmsb,tms,mets,vt,fl,mo,ded,lote,iva,pago,pc};
 }
@@ -788,7 +789,7 @@ async function makePDF(){
  sec('02','CONTENIDOS Y VALOR PAGABLE');
  tab([[56,'Elemento'],[201,'Unidad'],[321,'Ley'],[483,'Pagable por TMS (MXN)']],[...d.mets.map(m=>[m.n,m.u,n2(m.g),fmt(m.p,2)]),['Valor por TMS','','',fmt(d.vt,2)]]);
  sec('03','DEDUCIBLES Y LIQUIDACIÓN');
- tab([[56,'Concepto'],[233,'Detalle'],[483,'Importe (MXN)']],[['Flete',P.fd||(num(P.fi)?'$'+fmt(num(P.fi),2)+' por tonelada':''),fmt(d.fl,2)],['Molienda','$'+n2(num(P.mo))+' por tonelada',fmt(d.mo,2)],['Total deducibles','',fmt(d.ded,2)],['Valor del lote',n2(d.tms)+' TMS',fmt(d.lote,2)],['IVA',d.iva==null?'N/A':n2(num(P.iv))+'%',d.iva==null?'N/A':fmt(d.iva,2)]]);
+ tab([[56,'Concepto'],[233,'Detalle'],[483,'Importe (MXN)']],[['Flete',P.fd||(num(P.fi)?'Por lote':''),fmt(d.fl,2)],['Molienda','$'+n2(num(P.mo))+' por tonelada',fmt(d.mo,2)],['Total deducibles','',fmt(d.ded,2)],['Valor del lote',n2(d.tms)+' TMS',fmt(d.lote,2)],['IVA',d.iva==null?'N/A':n2(num(P.iv))+'%',d.iva==null?'N/A':fmt(d.iva,2)]]);
  Rc(L,y,Rr-L,48,NAVY);T('PAGO TOTAL MXN',60,y+28,8.5,BLUE,1);T('$'+fmt(d.pago,2),406,y+31,19,'#ffffff');y+=66;
  if(P.cp){T('Condiciones de pago: ',L,y,8.5,NAVY,1);doc.setFont('helvetica','bold');doc.setFontSize(8.5);T(P.cp,L+doc.getTextWidth('Condiciones de pago: ')/k,y,8.5,INK)}
  T('Proforma indicativa - Sujeta a análisis y confirmación final.',L,858,6,'#5b6b7b');
