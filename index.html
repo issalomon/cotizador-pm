@@ -64,6 +64,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
 nav a{color:var(--oreink);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:6px;border:1px solid #3f6489;min-height:44px}
 nav a[aria-current=page]{background:var(--oreink);color:#12304f;border-color:var(--oreink)}
 .view[hidden]{display:none}
+.live .hist{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.live .hist label{color:inherit;margin:0;font-size:14px}.live .hist input{width:auto;padding:8px 10px}.live .hist button{background:transparent;border-color:#8fb6de;color:#fff}
 .live{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;color:#c4d7ec;font-size:14px}.live a{color:#fff}.live[hidden]{display:none}
 .help{color:var(--mute);font-size:14px;margin:-4px 0 12px;max-width:70ch}
 .ok{color:light-dark(#2d6a3e,#7fd39a);font-weight:700}.bad{color:var(--bad);font-weight:700}
@@ -78,7 +79,7 @@ dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;
 <h1>Cotizador de concentrados</h1>
 <p>Valor neto de concentrados y mineral en breña, control de mermas y comparación de ensayes.</p>
 <nav id="nav"><a href="#brena">Breña</a><a href="#liquidacion">Liquidación</a><a href="#concentrado">Concentrado</a><a href="#mermas">Mermas</a><a href="#ensayes">Ensayes</a><a href="#laboratorio">Humedad y laboratorio</a><a href="#corte">Ley de corte</a></nav>
-<div class="live" id="live" hidden><button id="liveBtn" style="background:var(--cu);border-color:var(--cu);color:#fff">Actualizar precios en línea</button><span id="liveMsg">Busca en internet los precios de oro, plata, cobre, zinc, plomo y el tipo de cambio, y los pone en todas las pestañas.</span><span id="liveSrc"></span><a href="https://www.kitco.com/price/precious-metals" target="_blank" rel="noopener" style="color:#fff">Ver precios en Kitco</a></div>
+<div class="live" id="live" hidden><button id="liveBtn" style="background:var(--cu);border-color:var(--cu);color:#fff">Actualizar precios en línea</button><span class="hist"><label for="liveDate">Precios de otro día</label><input type="date" id="liveDate"><button id="histBtn">Buscar esa fecha</button></span><span id="liveMsg">Busca en internet los precios de oro, plata, cobre, zinc, plomo y el tipo de cambio, y los pone en todas las pestañas.</span><span id="liveSrc"></span><a href="https://www.kitco.com/price/precious-metals" target="_blank" rel="noopener" style="color:#fff">Ver precios en Kitco</a></div>
 </div></header>
 
 <main class="band">
@@ -857,14 +858,31 @@ async function apiPrices(){
  return{fecha:d.toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}),au_usd_oz:A.price,ag_usd_oz:G?G.price:old.ag_usd_oz,cu_usd_t:C?+(C.price*2204.62).toFixed(0):old.cu_usd_t,zn_usd_t:old.zn_usd_t??null,pb_usd_t:old.pb_usd_t??null,usd_mxn:F&&F.rates?F.rates.MXN:old.usd_mxn,
   nota:'Zinc y plomo se capturan a mano.',fuentes:['https://gold-api.com','https://www.exchangerate-api.com']};
 }
-function apiMode(){$('live').hidden=false;showLive();if(!S.live)$('liveMsg').textContent='Con señal, trae oro, plata, cobre y el tipo de cambio. Sin señal se usan los últimos precios guardados.';
+function fechaTxt(s){const [y,m,d]=s.split('-').map(Number);return `${d} de ${MES[m-1]} de ${y}`}
+async function histPrices(f){
+ const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw{code:'nohist'};return r.json()});
+ const H=await j('./precios-historicos.json'),ds=Object.keys(H.dias||{}).filter(d=>d<=f).sort(),d=ds.pop();
+ if(!d)throw{code:'nohist'};const x=H.dias[d],old=S.live||{};
+ let fx=x.fx;if(!num(fx)){try{const F=await j('https://api.frankfurter.app/'+d+'?from=USD&to=MXN');fx=F.rates.MXN}catch(e){}}
+ return{fecha:fechaTxt(d)+(d!==f?` (no hay precios del ${fechaTxt(f)}; se usa el día con mercado más cercano antes)`:'')+', promedio del día',au_usd_oz:x.au,ag_usd_oz:x.ag,cu_usd_t:x.cu,zn_usd_t:old.zn_usd_t??null,pb_usd_t:old.pb_usd_t??null,usd_mxn:fx||old.usd_mxn,
+  nota:'Promedio entre el precio más alto y el más bajo del día. Zinc y plomo se capturan a mano.',fuentes:['https://finance.yahoo.com']};
+}
+function setupHist(get){const inp=$('liveDate'),b=$('histBtn');const t=new Date();t.setDate(t.getDate()-1);
+ inp.max=new Date().toISOString().slice(0,10);if(!inp.value)inp.value=t.toISOString().slice(0,10);
+ b.addEventListener('click',async()=>{const f=inp.value;if(!f){$('liveMsg').textContent='Elige una fecha.';return}
+  b.disabled=true;b.textContent='Buscando…';
+  try{const v=await get(f);if(!v||!num(v.au_usd_oz))throw{message:'Sin datos'};S.live=v;applyLive();showLive()}
+  catch(e){$('liveMsg').textContent=e&&e.code==='nohist'?'Todavía no hay precios guardados para esa fecha en la app del teléfono.':navigator.onLine===false?'Sin señal: para buscar precios de otra fecha se necesita internet.':e&&e.code==='rate_limited'?'Se alcanzó el límite de consultas; intenta más tarde.':'No se encontraron precios para esa fecha. Intenta con otra o captúralos a mano.'}
+  b.textContent='Buscar esa fecha';b.disabled=false})}
+const histPrompt=f=>`Busca los precios de los metales del día ${fechaTxt(f)} (${f}). Prefiere Kitco (kitco.com) y, si Kitco no tiene el histórico de ese día, usa el fixing LBMA para oro y plata (promedio de AM y PM del oro) y el precio oficial cash settlement de la LME para cobre, zinc y plomo. Para el tipo de cambio usa el FIX de Banxico de ese día. Si ese día no hubo mercado (fin de semana o feriado), usa el día hábil anterior y dilo en "fecha". Responde SOLO con un objeto JSON con estas claves: "fecha" (texto, el día al que corresponden los precios), "au_usd_oz" (oro, US$ por onza troy), "ag_usd_oz" (plata, US$ por onza troy), "cu_usd_t" (cobre, US$ por tonelada métrica), "zn_usd_t" (zinc, US$ por tonelada métrica), "pb_usd_t" (plomo, US$ por tonelada métrica), "usd_mxn" (pesos mexicanos por 1 dólar), "nota" (texto breve con qué precio usaste de cada metal), "fuentes" (lista de URLs https que usaste). Usa números en los valores numéricos. Si no encuentras uno, pon null.`;
+function apiMode(){$('live').hidden=false;showLive();setupHist(histPrices);if(!S.live)$('liveMsg').textContent='Con señal, trae oro, plata, cobre y el tipo de cambio. Sin señal se usan los últimos precios guardados.';
  $('liveBtn').addEventListener('click',async()=>{const b=$('liveBtn');b.disabled=true;b.textContent='Buscando precios…';
   try{S.live=await apiPrices();applyLive();showLive();b.textContent='Actualizar precios en línea'}
   catch(e){$('liveMsg').textContent=navigator.onLine===false?'Sin señal: se siguen usando los últimos precios guardados.':'No se pudieron obtener precios. Intenta de nuevo o captúralos a mano.';b.textContent='Reintentar'}
   b.disabled=false})}
 (async()=>{let sm=null;try{sm=await window.claude?.use?.('sample')}catch(e){}
  if(!sm){if(!window.claude)apiMode();return}let lim={};try{lim=await sm.limits()}catch(e){}
- if(!lim.webSearch)return;$('live').hidden=false;showLive();
+ if(!lim.webSearch)return;$('live').hidden=false;showLive();setupHist(f=>sm.json(histPrompt(f),{webSearch:true}));
  $('liveBtn').addEventListener('click',async()=>{const b=$('liveBtn');b.disabled=true;b.textContent='Buscando precios…';
   try{const v=await sm.json(`Busca en kitco.com (Kitco) los precios más recientes que publica: oro y plata spot (kitco.com/price/precious-metals) y cobre, zinc y plomo (kitco.com/price/base-metals). Usa únicamente Kitco para los metales; solo si Kitco no tiene un dato, usa otra fuente y dilo en "fecha". Para el tipo de cambio usa el FIX de Banxico o el mercado. Responde SOLO con un objeto JSON con estas claves: "fecha" (texto, fecha de los precios), "au_usd_oz" (oro, US$ por onza troy, LBMA o spot), "ag_usd_oz" (plata, US$ por onza troy), "cu_usd_t" (cobre LME, US$ por tonelada métrica), "zn_usd_t" (zinc LME, US$ por tonelada métrica), "pb_usd_t" (plomo LME, US$ por tonelada métrica), "usd_mxn" (pesos mexicanos por 1 dólar, FIX de Banxico o mercado), "fuentes" (lista de URLs https que usaste). Usa números, sin texto en los valores numéricos. Si no encuentras uno, pon null.`,{webSearch:true});
    if(!v||!num(v.au_usd_oz))throw{message:'Sin datos'};
