@@ -200,7 +200,7 @@ dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;
 </div>
 </section>
 <aside class="res" aria-live="polite">
-<div class="sub">Tu ganancia en el lote</div>
+<div class="sub">Tu ganancia en el lote, en pesos (MXN)</div>
 <div class="big" id="b-nsr">–</div>
 <div class="kpis">
 <div><span class="sub">Pagas al minero</span><b id="b-buy">–</b></div>
@@ -208,9 +208,9 @@ dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;
 <div><span class="sub">Ganancia por t seca</span><b id="b-pt">–</b></div>
 <div><span class="sub">Margen sobre la compra</span><b id="b-mg">–</b></div>
 <div><span class="sub">Toneladas secas</span><b id="b-dmt">–</b></div>
-<div><span class="sub">Ganancia en US$</span><b id="b-lotM">–</b></div>
+<div><span class="sub">Ganancia total del lote</span><b id="b-lotM">–</b></div>
 </div>
-<div class="sub">Por tonelada seca, $</div>
+<div class="sub">Por tonelada seca, en pesos (MXN)</div>
 <div class="bars" id="b-bars"></div>
 <p id="b-be"></p>
 <div class="sub" style="margin-top:14px">Pago al minero según proforma</div><div class="big" id="pf-tot" style="font-size:34px">–</div>
@@ -526,9 +526,9 @@ function calcX(){
  const pc=pctB(B.pc,B.pcs),pv=pctB(B.pv,B.pvs);
  const buy=cont*pc/100,sell=cont*pv/100,fr=dmt?num(B.fr)/dmt:0;
  const fixed=dmt?(num(B.an)+num(B.ot))/dmt:0,gain=sell-buy-fr-fixed,lot=gain*dmt;
- $('b-nsr').textContent='$ '+fmt(lot,0);$('b-buy').textContent='$ '+fmt(buy*dmt,0);$('b-sell').textContent='$ '+fmt(sell*dmt,0);
- $('b-pt').textContent='$ '+fmt(gain);$('b-mg').textContent=buy?fmt(lot/(buy*dmt)*100,1)+' %':'–';$('b-dmt').textContent=fmt(dmt,2);
- $('b-lotM').textContent=num(S.fx)?fmt(lot/num(S.fx),0):'–';
+ $('b-nsr').textContent='$ '+fmt(lot,0)+' MXN';$('b-buy').textContent='$ '+fmt(buy*dmt,0)+' MXN';$('b-sell').textContent='$ '+fmt(sell*dmt,0)+' MXN';
+ $('b-pt').textContent='$ '+fmt(gain)+' MXN';$('b-mg').textContent=buy?fmt(lot/(buy*dmt)*100,1)+' %':'–';$('b-dmt').textContent=fmt(dmt,2);
+ $('b-lotM').textContent='$ '+fmt(lot,0)+' MXN';
  const it=[...rows.map(r=>['Valor internacional '+r.el,r.c,0]),['Precio de venta ('+fmt(pv,1)+' %)',sell,2],['Compra al minero ('+fmt(pc,1)+' %)',-buy,1],['Flete',-fr,1],['Ensayes y otros',-fixed,1]].filter(x=>x[1]);
  const mx=Math.max(1,...it.map(x=>Math.abs(x[1])));
  $('b-bars').innerHTML=it.map(([l,v,n])=>`<div class="bar${n==1?' n':''}"><span>${esc(l)}</span><i style="width:${Math.abs(v)/mx*100}%${n==2?';background:var(--ink)':''}"></i><span>${fmt(v)}</span></div>`).join('')+`<div class="bar t"><span>Ganancia</span><i style="width:${Math.max(0,gain)/mx*100}%"></i><span>${fmt(gain)}</span></div>`;
