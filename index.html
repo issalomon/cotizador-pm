@@ -777,12 +777,12 @@ async function makePDF(){
  T('ORO Y PLATA | MXN',454,77,7.5,NAVY);
  doc.setDrawColor(BLUE);doc.setLineWidth(1.3);doc.line(L*k,93*k,Rr*k,93*k);
  Rc(L,107,Rr-L,100,LIGHT);Rc(L,107,3,100,BLUE);
- [['ATENCIÓN A',P.at,'FECHA',P.fe||hoy()],['PRODUCTO',P.pr,'ENTREGA',P.en],['ORIGEN',P.or,P.fo?'ENSAYE':'',P.fo]].forEach((r,i)=>{const y=128+i*31;T(r[0],58,y+5,7,NAVY,1);T(r[2],371,y+5,7,NAVY,1);T(r[1]||'',143,y-1,8.5,INK);T(r[3]||'',438,y-1,8.5,INK)});
+ [['ATENCIÓN A',P.at,'FECHA',P.fe||hoy()],['PRODUCTO',P.pr,'ENTREGA',P.en],['ORIGEN',P.or,P.fo?'ENSAYE':'',P.fo]].forEach((r,i)=>{const y=130+i*31;T(r[0],58,y,7,NAVY,1);T(r[2],371,y,7,NAVY,1);T(r[1]||'',143,y,8.5,INK);T(r[3]||'',438,y,8.5,INK)});
  let y=229;
  const sec=(n,t)=>{T(n,L,y,8.5,BLUE,1);T(t,71,y,8.5,NAVY,1);doc.setDrawColor(LIGHT);doc.setLineWidth(.8);doc.line(L*k,(y+9)*k,Rr*k,(y+9)*k);y+=24};
  const tab=(cols,rows,boldLast)=>{Rc(L,y,Rr-L,25,NAVY);cols.forEach(([x,t])=>T(t,x,y+16,7,'#ffffff',1));y+=25;
   rows.forEach((r,i)=>{const hh=cols.length>3?29:25;if(i%2)Rc(L,y,Rr-L,hh,LIGHT);const last=boldLast&&i===rows.length-1;
-   r.forEach((v,j)=>T(v,j?cols[j][0]-2:cols[j][0],y+(j?12:hh-8),j?8:8.5,last&&!j?NAVY:INK,last&&!j));y+=hh});y+=18};
+   r.forEach((v,j)=>T(v,j?cols[j][0]-2:cols[j][0],y+hh/2+4,j?8:8.5,last&&!j?NAVY:INK,last&&!j));y+=hh});y+=18};
  sec('01','TONELAJE Y CONDICIONES DEL LOTE');
  tab([[56,'Concepto'],[483,'Valor']],[['TMH',n2(d.tmh)],['Humedad',n2(d.hum)+'%'],['TMS brutas',n2(d.tmsb)],['Merma',n2(d.mer)+'%'],['TMS netas',n2(d.tms)]]);
  sec('02','CONTENIDOS Y VALOR PAGABLE');
