@@ -842,11 +842,25 @@ function applyLive(){const L=S.live;if(!L)return;const fx=num(L.usd_mxn)||num(S.
  render();renderX();renderLC();renderLQ();renderMX();calcPF();
 }
 function showLive(){const L=S.live;if(!L)return;
- $('liveMsg').textContent=`Precios del ${L.fecha||'día de la consulta'}: oro ${fmt(num(L.au_usd_oz),0)} US$/oz, plata ${fmt(num(L.ag_usd_oz),2)} US$/oz, cobre ${fmt(num(L.cu_usd_t),0)} US$/t, zinc ${fmt(num(L.zn_usd_t),0)} US$/t, plomo ${fmt(num(L.pb_usd_t),0)} US$/t, dólar ${fmt(num(L.usd_mxn),4)} pesos.`;
+ $('liveMsg').textContent=`Precios del ${L.fecha||'día de la consulta'}: `+[['oro',L.au_usd_oz,'US$/oz',0],['plata',L.ag_usd_oz,'US$/oz',2],['cobre',L.cu_usd_t,'US$/t',0],['zinc',L.zn_usd_t,'US$/t',0],['plomo',L.pb_usd_t,'US$/t',0]].filter(x=>num(x[1])).map(x=>`${x[0]} ${fmt(num(x[1]),x[3])} ${x[2]}`).join(', ')+(num(L.usd_mxn)?`, dólar ${fmt(num(L.usd_mxn),4)} pesos.`:'.')+(L.nota?' '+L.nota:'');
  const box=$('liveSrc');box.textContent='';(L.fuentes||[]).filter(u=>/^https:\/\//.test(u)).slice(0,4).forEach((u,i)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Fuente '+(i+1);box.append(a,' ')});
 }
+async function apiPrices(){
+ const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const [au,ag,hg,fx]=await Promise.allSettled([j('https://api.gold-api.com/price/XAU'),j('https://api.gold-api.com/price/XAG'),j('https://api.gold-api.com/price/HG'),j('https://open.er-api.com/v6/latest/USD')]);
+ const v=x=>x.status==='fulfilled'?x.value:null,A=v(au),G=v(ag),C=v(hg),F=v(fx),old=S.live||{};
+ if(!A||!num(A.price))throw{message:'Sin datos'};
+ const d=new Date(A.updatedAt||Date.now());
+ return{fecha:d.toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}),au_usd_oz:A.price,ag_usd_oz:G?G.price:old.ag_usd_oz,cu_usd_t:C?+(C.price*2204.62).toFixed(0):old.cu_usd_t,zn_usd_t:old.zn_usd_t??null,pb_usd_t:old.pb_usd_t??null,usd_mxn:F&&F.rates?F.rates.MXN:old.usd_mxn,
+  nota:'Zinc y plomo se capturan a mano.',fuentes:['https://gold-api.com','https://www.exchangerate-api.com']};
+}
+function apiMode(){$('live').hidden=false;showLive();if(!S.live)$('liveMsg').textContent='Con señal, trae oro, plata, cobre y el tipo de cambio. Sin señal se usan los últimos precios guardados.';
+ $('liveBtn').addEventListener('click',async()=>{const b=$('liveBtn');b.disabled=true;b.textContent='Buscando precios…';
+  try{S.live=await apiPrices();applyLive();showLive();b.textContent='Actualizar precios en línea'}
+  catch(e){$('liveMsg').textContent=navigator.onLine===false?'Sin señal: se siguen usando los últimos precios guardados.':'No se pudieron obtener precios. Intenta de nuevo o captúralos a mano.';b.textContent='Reintentar'}
+  b.disabled=false})}
 (async()=>{let sm=null;try{sm=await window.claude?.use?.('sample')}catch(e){}
- if(!sm)return;let lim={};try{lim=await sm.limits()}catch(e){}
+ if(!sm){if(!window.claude)apiMode();return}let lim={};try{lim=await sm.limits()}catch(e){}
  if(!lim.webSearch)return;$('live').hidden=false;showLive();
  $('liveBtn').addEventListener('click',async()=>{const b=$('liveBtn');b.disabled=true;b.textContent='Buscando precios…';
   try{const v=await sm.json(`Busca en internet los precios de mercado más recientes (cierre o spot de hoy, o del último día hábil) y responde SOLO con un objeto JSON con estas claves: "fecha" (texto, fecha de los precios), "au_usd_oz" (oro, US$ por onza troy, LBMA o spot), "ag_usd_oz" (plata, US$ por onza troy), "cu_usd_t" (cobre LME, US$ por tonelada métrica), "zn_usd_t" (zinc LME, US$ por tonelada métrica), "pb_usd_t" (plomo LME, US$ por tonelada métrica), "usd_mxn" (pesos mexicanos por 1 dólar, FIX de Banxico o mercado), "fuentes" (lista de URLs https que usaste). Usa números, sin texto en los valores numéricos. Si no encuentras uno, pon null.`,{webSearch:true});
