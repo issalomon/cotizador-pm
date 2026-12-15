@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#23302e">
+<meta name="theme-color" content="#12304f">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cotizador">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121615);--ink:light-dark(#191714,#ece8e2);--mute:light-dark(#625d56,#a49d94);--line:light-dark(#e2ddd6,#2b3230);--ore:light-dark(#23302e,#1b2422);--oreink:#eef1ee;--cu:light-dark(#b4501f,#e0763f);--field:light-dark(#f6f4f1,#1a201f);--neg:light-dark(#8f2d24,#f08a7c)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1626);--ink:light-dark(#0f2238,#e3edf8);--mute:light-dark(#4f6680,#93aac4);--line:light-dark(#d6e2ef,#22344d);--ore:light-dark(#12304f,#0f2742);--oreink:#eef5fc;--cu:light-dark(#1f6fc4,#5aa7ef);--field:light-dark(#eef4fa,#12223a);--neg:light-dark(#8fb6de,#3d6a9a);--bad:light-dark(#b3261e,#f2867c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -22,10 +22,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-
 .wrap{max-width:1240px;margin:auto}
 header{background:var(--ore);color:var(--oreink)}
 h1{font:800 clamp(30px,4.5vw,46px)/1.05 Archivo,sans-serif;margin:0 0 6px}
-header p{margin:0;color:#b9c4c0;max-width:62ch}
+header p{margin:0;color:#b8cde4;max-width:62ch}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-header button{background:transparent;color:var(--oreink);border-color:#4c5d59}
+header button{background:transparent;color:var(--oreink);border-color:#3f6489}
 header button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
@@ -60,12 +60,12 @@ th{font-weight:600;color:var(--mute);font-size:13px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .scroll{overflow-x:auto}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
-nav a{color:var(--oreink);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:6px;border:1px solid #4c5d59;min-height:44px}
-nav a[aria-current=page]{background:var(--oreink);color:#23302e;border-color:var(--oreink)}
+nav a{color:var(--oreink);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:6px;border:1px solid #3f6489;min-height:44px}
+nav a[aria-current=page]{background:var(--oreink);color:#12304f;border-color:var(--oreink)}
 .view[hidden]{display:none}
-.live{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;color:#c9d3cf;font-size:14px}.live a{color:#fff}.live[hidden]{display:none}
+.live{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;color:#c4d7ec;font-size:14px}.live a{color:#fff}.live[hidden]{display:none}
 .help{color:var(--mute);font-size:14px;margin:-4px 0 12px;max-width:70ch}
-.ok{color:light-dark(#2d6a3e,#7fd39a);font-weight:700}.bad{color:var(--neg);font-weight:700}
+.ok{color:light-dark(#2d6a3e,#7fd39a);font-weight:700}.bad{color:var(--bad);font-weight:700}
 details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
 dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;font-size:15px}dt{font-weight:700}dd{margin:0}
 @media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
